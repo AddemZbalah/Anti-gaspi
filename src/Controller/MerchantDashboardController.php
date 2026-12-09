@@ -143,7 +143,7 @@ class MerchantDashboardController extends AbstractController
             $offre
                 ->setQuantityAvailable((int) $offre->getQuantityTotal())
                 ->setCreatedAt(new \DateTimeImmutable())
-                ->setStatus([OffreStatus::ACTIVE]);
+                ->setStatus(OffreStatus::ACTIVE);
 
             if ($source !== null && $sourceImageCount > 0) {
                 $imageUploader->copyOffreImages($source, $offre);
@@ -208,7 +208,7 @@ class MerchantDashboardController extends AbstractController
         $this->assertCsrf('close'.$offre->getId(), $request);
         $this->assertOwnsCommerce($offre->getCommerce());
 
-        $offre->setStatus([OffreStatus::CANCELLED]);
+        $offre->setStatus(OffreStatus::CANCELLED);
         $this->em->flush();
         $this->addFlash('success', sprintf('« %s » n’est plus visible par les clients. Les réservations existantes restent valables.', $offre->getTitle()));
 

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Offre;
+use App\Enum\OffreStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -22,10 +23,10 @@ class OffreRepository extends ServiceEntityRepository
     public function findActiveOffres(int $limit = 50): array
     {
         return $this->createQueryBuilder('offre')
-            ->andWhere('offre.status LIKE :status')
+            ->andWhere('offre.status = :status')
             ->andWhere('offre.quantityAvailable > 0')
             ->andWhere('offre.pickupEnd > :now')
-            ->setParameter('status', '%active%')
+            ->setParameter('status', OffreStatus::ACTIVE)
             ->setParameter('now', new \DateTimeImmutable())
             ->orderBy('offre.pickupStart', 'ASC')
             ->setMaxResults($limit)

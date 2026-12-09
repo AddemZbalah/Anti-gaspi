@@ -66,7 +66,7 @@ final class ReservationSecurityTest extends SecurityTestCase
 
         // … puis le commerçant la retire (ou le créneau passe).
         $start = new \DateTimeImmutable($pickupStart);
-        $offre->setStatus([$status])->setPickupStart($start)->setPickupEnd($start->modify('+1 hour'));
+        $offre->setStatus($status)->setPickupStart($start)->setPickupEnd($start->modify('+1 hour'));
         $this->em()->flush();
 
         $this->client->request('POST', $url, ['_token' => $token]);
