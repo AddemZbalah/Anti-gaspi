@@ -20,7 +20,7 @@ class FavoriteController extends AbstractController
     public function index(FavoriteRepository $favoriteRepository): Response
     {
         return $this->render('favorite/index.html.twig', [
-            'favorites' => $favoriteRepository->findBy(['user' => $this->getUser()], ['created_at' => 'DESC']),
+            'favorites' => $favoriteRepository->findBy(['user' => $this->getUser()], ['createdAt' => 'DESC']),
         ]);
     }
 
