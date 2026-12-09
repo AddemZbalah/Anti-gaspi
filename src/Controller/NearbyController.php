@@ -6,6 +6,7 @@ use App\Entity\Offre;
 use App\Repository\CommerceRepository;
 use App\Service\Geocoder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Asset\Packages;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -32,7 +33,7 @@ class NearbyController extends AbstractController
      * Paramètres : soit `lat` + `lng` (géolocalisation du navigateur), soit `q` (adresse saisie), et `radius` en km.
      */
     #[Route('/autour-de-moi/commerces', name: 'app_nearby_data', methods: ['GET'])]
-    public function data(Request $request, CommerceRepository $commerceRepository, Geocoder $geocoder): JsonResponse
+    public function data(Request $request, CommerceRepository $commerceRepository, Geocoder $geocoder, Packages $assets): JsonResponse
     {
         $radius = $request->query->getInt('radius', self::DEFAULT_RADIUS_KM);
         if (!in_array($radius, self::RADII_KM, true)) {
@@ -75,7 +76,7 @@ class NearbyController extends AbstractController
                 'lng' => $location->longitude,
                 'distance' => (int) round($distance),
                 'rating' => $commerce->getAverageRating(),
-                'image' => $commerce->getCoverImage()?->getUrl(),
+                'image' => ($cover = $commerce->getCoverImage()) ? $assets->getUrl($cover->getPath()) : null,
                 'offersCount' => $offers->count(),
                 'offerUrl' => $firstOffer ? $this->generateUrl('app_offre_show', ['id' => $firstOffer->getId()]) : null,
             ];
