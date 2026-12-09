@@ -37,7 +37,7 @@ class ReservationRepository extends ServiceEntityRepository
             ->setParameter('owner', $owner)
             ->setParameter('statuses', self::OPEN_STATUSES)
             ->orderBy('o.pickupStart', 'ASC')
-            ->addOrderBy('r.reserved_at', 'ASC')
+            ->addOrderBy('r.reservedAt', 'ASC')
             ->getQuery()
             ->getResult();
     }

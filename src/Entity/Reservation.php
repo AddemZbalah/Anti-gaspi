@@ -33,11 +33,11 @@ class Reservation
     private ?ReservationStatus $status = ReservationStatus::Pending;
 
     #[ORM\Column(nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
-    private ?\DateTimeImmutable $reserved_at = null;
+    private ?\DateTimeImmutable $reservedAt = null;
 
     public function __construct()
     {
-    $this->reserved_at = new \DateTimeImmutable();
+    $this->reservedAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -110,12 +110,12 @@ class Reservation
 
     public function getReservedAt(): ?\DateTimeImmutable
     {
-        return $this->reserved_at;
+        return $this->reservedAt;
     }
 
-    public function setReservedAt(?\DateTimeImmutable $reserved_at): static
+    public function setReservedAt(?\DateTimeImmutable $reservedAt): static
     {
-        $this->reserved_at = $reserved_at;
+        $this->reservedAt = $reservedAt;
 
         return $this;
     }

@@ -24,7 +24,7 @@ class ReservationController extends AbstractController
         return $this->render('reservation/index.html.twig', [
             'reservations' => $reservationRepository->findBy(
                 ['user' => $this->getUser()],
-                ['reserved_at' => 'DESC'],
+                ['reservedAt' => 'DESC'],
             ),
         ]);
     }
