@@ -1,8 +1,10 @@
-{# Case d'acceptation des CGU (formulaires d'inscription). Le contrôleur vérifie le champ `cgu`. #}
-<label class="consent">
-    <input type="checkbox" name="cgu" value="1" required>
+{# Case d'acceptation des CGU (formulaires d'inscription). `field` : le champ `cgu` de RegistrationFormType (contrainte IsTrue). #}
+{{ form_errors(field) }}
+<label class="consent" for="{{ field.vars.id }}">
+    <input type="checkbox" id="{{ field.vars.id }}" name="{{ field.vars.full_name }}" value="1" {% if field.vars.checked %}checked{% endif %} required>
     <span>
         J’accepte les <a href="{{ path('app_legal_cgu') }}" target="_blank">conditions générales d’utilisation</a>
         et j’ai lu la <a href="{{ path('app_legal_privacy') }}" target="_blank">politique de confidentialité</a>.
     </span>
 </label>
+{% do field.setRendered %}

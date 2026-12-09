@@ -21,19 +21,16 @@ final class AccountSecurityTest extends SecurityTestCase
         $oldHash = $user->getPassword();
         $this->client->loginUser($user);
 
-        $crawler = $this->client->request('GET', '/profil');
-        $token = (string) $crawler->filter('form:has(input[name="mail"]) input[name="_token"]')->attr('value');
-        $this->client->request('POST', '/profil', [
-            '_token' => $token,
-            'mail' => $user->getMail(),
-            'password' => 'nouveaumotdepasse',
-            'password_confirmation' => 'nouveaumotdepasse',
-            'current_password' => 'mauvais',
+        $this->submitProfile([
+            'mail' => (string) $user->getMail(),
+            'plainPassword' => ['first' => 'nouveaumotdepasse', 'second' => 'nouveaumotdepasse'],
+            'currentPassword' => 'mauvais',
         ]);
 
         /** @var User $user */
         $user = $this->reload($user);
         self::assertSame($oldHash, $user->getPassword());
+        self::assertResponseStatusCodeSame(422);
     }
 
     public function testChangingMailRequiresTheCurrentPassword(): void
@@ -42,12 +39,7 @@ final class AccountSecurityTest extends SecurityTestCase
         $oldMail = $user->getMail();
         $this->client->loginUser($user);
 
-        $crawler = $this->client->request('GET', '/profil');
-        $token = (string) $crawler->filter('form:has(input[name="mail"]) input[name="_token"]')->attr('value');
-        $this->client->request('POST', '/profil', [
-            '_token' => $token,
-            'mail' => 'pirate-'.bin2hex(random_bytes(4)).'@example.test',
-        ]);
+        $this->submitProfile(['mail' => 'pirate-'.bin2hex(random_bytes(4)).'@example.test']);
 
         /** @var User $user */
         $user = $this->reload($user);
@@ -60,17 +52,33 @@ final class AccountSecurityTest extends SecurityTestCase
         $this->client->loginUser($user);
         $newMail = 'nouveau-'.bin2hex(random_bytes(4)).'@example.test';
 
-        $crawler = $this->client->request('GET', '/profil');
-        $token = (string) $crawler->filter('form:has(input[name="mail"]) input[name="_token"]')->attr('value');
-        $this->client->request('POST', '/profil', [
-            '_token' => $token,
+        $this->submitProfile([
             'mail' => $newMail,
-            'current_password' => 'ancienmotdepasse',
+            'plainPassword' => ['first' => 'nouveaumotdepasse', 'second' => 'nouveaumotdepasse'],
+            'currentPassword' => 'ancienmotdepasse',
         ]);
 
+        self::assertResponseRedirects('/profil');
         /** @var User $user */
         $user = $this->reload($user);
         self::assertSame($newMail, $user->getMail());
+        self::assertTrue(password_verify('nouveaumotdepasse', (string) $user->getPassword()));
+    }
+
+    public function testProfileRejectsMailOfAnotherAccount(): void
+    {
+        $other = $this->createUser();
+        $user = $this->createUser([], 'ancienmotdepasse');
+        $oldMail = $user->getMail();
+        $this->client->loginUser($user);
+
+        $this->submitProfile(['mail' => (string) $other->getMail(), 'currentPassword' => 'ancienmotdepasse']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('form[name="profile_form"]', 'déjà utilisée');
+        /** @var User $user */
+        $user = $this->reload($user);
+        self::assertSame($oldMail, $user->getMail());
     }
 
     public function testProfileUpdateRequiresCsrfToken(): void
@@ -79,14 +87,26 @@ final class AccountSecurityTest extends SecurityTestCase
         $oldMail = $user->getMail();
         $this->client->loginUser($user);
 
-        $this->client->request('POST', '/profil', [
+        $this->submitProfile([
             'mail' => 'pirate-'.bin2hex(random_bytes(4)).'@example.test',
-            'current_password' => 'ancienmotdepasse',
-        ]);
+            'currentPassword' => 'ancienmotdepasse',
+        ], withToken: false);
 
         /** @var User $user */
         $user = $this->reload($user);
         self::assertSame($oldMail, $user->getMail());
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private function submitProfile(array $fields, bool $withToken = true): void
+    {
+        $crawler = $this->client->request('GET', '/profil');
+        if ($withToken) {
+            $fields['_token'] = (string) $crawler->filter('input[name="profile_form[_token]"]')->attr('value');
+        }
+        $this->client->request('POST', '/profil', ['profile_form' => $fields]);
     }
 
     /**

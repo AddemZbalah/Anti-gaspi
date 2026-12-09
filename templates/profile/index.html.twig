@@ -47,51 +47,24 @@
         </section>
 
         <section class="card">
-            {% for error in errors %}
-                <div class="alert alert--error" role="alert">{{ ui.icon('alert', 20) }}<span>{{ error }}</span></div>
-            {% endfor %}
-
-            {% if updated %}
-                <div class="alert alert--success" role="status">{{ ui.icon('check', 20) }}<span>Vos informations ont bien été mises à jour.</span></div>
-            {% endif %}
-
-            <form method="post" class="form">
-                <input type="hidden" name="_token" value="{{ csrf_token('profile') }}">
+            {{ form_start(form, { attr: { class: 'form' } }) }}
+                {{ form_errors(form) }}
 
                 <h2 style="margin-top: 0;">Informations</h2>
-                <div class="field">
-                    <label for="mail">Adresse e-mail</label>
-                    <input type="email" id="mail" name="mail" value="{{ mail }}" autocomplete="email" required>
-                </div>
+                {{ form_row(form.mail) }}
 
                 <hr class="form-divider">
 
-                <div>
-                    <h2>Mot de passe</h2>
-                    <p class="help">Laissez ces champs vides pour conserver votre mot de passe actuel.</p>
-                </div>
-
-                <div class="field">
-                    <label for="password">Nouveau mot de passe</label>
-                    <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" aria-describedby="password-help">
-                    <span class="help" id="password-help">8 caractères minimum.</span>
-                </div>
-
-                <div class="field">
-                    <label for="password_confirmation">Confirmer le nouveau mot de passe</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" minlength="8" autocomplete="new-password">
-                </div>
+                <h2>Mot de passe</h2>
+                {{ form_row(form.plainPassword.first) }}
+                {{ form_row(form.plainPassword.second) }}
 
                 <hr class="form-divider">
 
-                <div class="field">
-                    <label for="current_password">Mot de passe actuel</label>
-                    <input type="password" id="current_password" name="current_password" autocomplete="current-password" aria-describedby="current-password-help" required>
-                    <span class="help" id="current-password-help">Obligatoire pour confirmer un changement d’e-mail ou de mot de passe.</span>
-                </div>
+                {{ form_row(form.currentPassword) }}
 
                 <div><button class="btn btn--primary" type="submit">Enregistrer les modifications</button></div>
-            </form>
+            {{ form_end(form) }}
         </section>
         </div>
     </div>

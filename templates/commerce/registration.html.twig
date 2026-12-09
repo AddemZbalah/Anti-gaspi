@@ -19,26 +19,14 @@
             </header>
 
             {{ form_start(form, { attr: { class: 'form' } }) }}
-                {% if not isAuthenticatedUser %}
-                    {% for error in accountErrors %}
-                        <div class="alert alert--error" role="alert">{{ ui.icon('alert', 20) }}<span>{{ error }}</span></div>
-                    {% endfor %}
-
+                {{ form_errors(form) }}
+                {% if form.account is defined %}
                     <h2 style="margin-top: 0;">1. Votre compte</h2>
-                    <div class="field">
-                        <label for="mail">Adresse e-mail</label>
-                        <input type="email" id="mail" name="mail" value="{{ mail }}" autocomplete="email" required autofocus>
-                    </div>
-                    <div class="field">
-                        <label for="password">Mot de passe</label>
-                        <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
-                    </div>
-                    <div class="field">
-                        <label for="password_confirmation">Confirmer le mot de passe</label>
-                        <input type="password" id="password_confirmation" name="password_confirmation" minlength="8" autocomplete="new-password" required>
-                    </div>
-                    {{ include('legal/_cgu_checkbox.html.twig') }}
-                    <input type="hidden" name="_account_token" value="{{ csrf_token('commerce_register') }}">
+                    {{ form_errors(form.account) }}
+                    {{ form_row(form.account.mail) }}
+                    {{ form_row(form.account.plainPassword.first) }}
+                    {{ form_row(form.account.plainPassword.second) }}
+                    {{ include('legal/_cgu_checkbox.html.twig', { field: form.account.cgu }) }}
 
                     <hr class="form-divider">
                     <h2>2. Votre commerce</h2>

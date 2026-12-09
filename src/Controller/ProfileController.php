@@ -3,16 +3,14 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Form\ProfileFormType;
 use App\Repository\PreferenceRepository;
-use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Csrf\CsrfToken;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -22,9 +20,7 @@ class ProfileController extends AbstractController
     public function index(
         Request $request,
         EntityManagerInterface $entityManager,
-        UserRepository $userRepository,
         UserPasswordHasherInterface $passwordHasher,
-        CsrfTokenManagerInterface $csrfTokenManager,
         PreferenceRepository $preferenceRepository,
     ): Response {
         $user = $this->getUser();
@@ -32,61 +28,30 @@ class ProfileController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $mail = $user->getMail() ?? '';
-        $errors = [];
-        $updated = false;
+        // Le mot de passe actuel est exigé par ProfileFormType (contrainte UserPassword).
+        $form = $this->createForm(ProfileFormType::class, $user);
+        $form->handleRequest($request);
 
-        if ($request->isMethod('POST')) {
-            $mail = trim((string) $request->request->get('mail'));
-            $password = (string) $request->request->get('password');
-            $passwordConfirmation = (string) $request->request->get('password_confirmation');
-
-            if (!$csrfTokenManager->isTokenValid(new CsrfToken('profile', (string) $request->request->get('_token')))) {
-                $errors[] = 'Le formulaire a expiré. Veuillez recommencer.';
-            }
-
-            if (!filter_var($mail, FILTER_VALIDATE_EMAIL)) {
-                $errors[] = 'Veuillez saisir une adresse e-mail valide.';
-            } else {
-                $existingUser = $userRepository->findOneBy(['mail' => $mail]);
-                if ($existingUser !== null && $existingUser !== $user) {
-                    $errors[] = 'Cette adresse e-mail est déjà utilisée.';
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                $plainPassword = $form->get('plainPassword')->getData();
+                if (\is_string($plainPassword) && $plainPassword !== '') {
+                    $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
                 }
-            }
-
-            // Changer l'e-mail ou le mot de passe exige le mot de passe actuel :
-            // une session volée ou un poste resté connecté ne suffit pas pour prendre le contrôle du compte.
-            $changesCredentials = $mail !== $user->getMail() || $password !== '' || $passwordConfirmation !== '';
-            if ($changesCredentials && !$passwordHasher->isPasswordValid($user, (string) $request->request->get('current_password'))) {
-                $errors[] = 'Mot de passe actuel incorrect.';
-            }
-
-            if ($password !== '' || $passwordConfirmation !== '') {
-                if (strlen($password) < 8) {
-                    $errors[] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
-                }
-
-                if ($password !== $passwordConfirmation) {
-                    $errors[] = 'Les nouveaux mots de passe ne correspondent pas.';
-                }
-            }
-
-            if ($errors === []) {
-                $user->setMail($mail);
-                if ($password !== '') {
-                    $user->setPassword($passwordHasher->hashPassword($user, $password));
-                }
-
                 $entityManager->flush();
-                $updated = true;
+                $this->addFlash('success', 'Vos informations ont bien été mises à jour.');
+
+                return $this->redirectToRoute('app_profile');
             }
+
+            // Saisie refusée : le compte connecté reprend ses valeurs enregistrées,
+            // le formulaire garde la saisie pour l'afficher avec ses erreurs.
+            $entityManager->refresh($user);
         }
 
         return $this->render('profile/index.html.twig', [
             'user' => $user,
-            'mail' => $mail,
-            'errors' => $errors,
-            'updated' => $updated,
+            'form' => $form,
             'preferences' => $preferenceRepository->findBy([], ['name' => 'ASC']),
         ]);
     }
