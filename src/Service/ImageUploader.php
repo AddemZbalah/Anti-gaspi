@@ -18,8 +18,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 class ImageUploader
 {
     public const MAX_IMAGES = 8;
-    private const MAX_SIDE = 1600;
-    private const QUALITY = 82;
+    private const int MAX_SIDE = 1600;
+    private const int QUALITY = 82;
 
     public function __construct(
         #[Autowire('%kernel.project_dir%/public')]
@@ -34,7 +34,7 @@ class ImageUploader
      */
     public static function uploadedFiles(mixed $data): array
     {
-        return is_array($data) ? array_values(array_filter($data, static fn (mixed $f) => $f instanceof UploadedFile)) : [];
+        return is_array($data) ? array_values(array_filter($data, static fn (mixed $f): bool => $f instanceof UploadedFile)) : [];
     }
 
     /**
@@ -49,7 +49,7 @@ class ImageUploader
             if ($position >= self::MAX_IMAGES) {
                 break;
             }
-            $commerce->addImage((new CommerceImage())
+            $commerce->addImage(new CommerceImage()
                 ->setFilename($this->store($file, CommerceImage::UPLOAD_DIR))
                 ->setPosition($position++));
             ++$added;
@@ -70,7 +70,7 @@ class ImageUploader
             if ($position >= self::MAX_IMAGES) {
                 break;
             }
-            $offre->addImage((new OffreImage())
+            $offre->addImage(new OffreImage()
                 ->setFilename($this->store($file, OffreImage::UPLOAD_DIR))
                 ->setPosition($position++));
             ++$added;
@@ -89,7 +89,7 @@ class ImageUploader
             }
             $filename = bin2hex(random_bytes(16)).'.jpg';
             copy($from, $this->path(OffreImage::UPLOAD_DIR, $filename));
-            $target->addImage((new OffreImage())->setFilename($filename)->setPosition((int) $image->getPosition()));
+            $target->addImage(new OffreImage()->setFilename($filename)->setPosition((int) $image->getPosition()));
         }
     }
 

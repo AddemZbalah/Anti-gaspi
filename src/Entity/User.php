@@ -346,12 +346,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** @return int[] identifiants des préférences alimentaires, pour les filtres côté front */
     public function getPreferenceIds(): array
     {
-        return $this->preferences->map(static fn (Preference $p) => (int) $p->getId())->getValues();
+        return $this->preferences->map(static fn (Preference $p): int => (int) $p->getId())->getValues();
     }
 
     public function getUnreadNotificationsCount(): int
     {
-        return $this->notifications->filter(static fn (Notification $n) => !$n->isRead())->count();
+        return $this->notifications->filter(static fn (Notification $n): bool => !$n->isRead())->count();
     }
 
     public function getReviewFor(Commerce $commerce): ?Review

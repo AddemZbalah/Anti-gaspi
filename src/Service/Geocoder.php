@@ -5,7 +5,7 @@ namespace App\Service;
 use App\Doctrine\Point;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-final class Geocoder
+final readonly class Geocoder
 {
     public function __construct(private HttpClientInterface $httpClient) {}
 

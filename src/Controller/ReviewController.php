@@ -48,7 +48,7 @@ class ReviewController extends AbstractController
 
         $review = $user->getReviewFor($commerce);
         $isNew = $review === null;
-        $review ??= (new Review())->setUser($user)->setCommerce($commerce);
+        $review ??= new Review()->setUser($user)->setCommerce($commerce);
 
         $form = $this->createForm(ReviewType::class, $review);
         $form->handleRequest($request);

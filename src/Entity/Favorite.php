@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Schema\DefaultExpression\CurrentTimestamp;
 use App\Repository\FavoriteRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -15,16 +16,16 @@ class Favorite
 {
     #[ORM\Id]
     #[ORM\ManyToOne(inversedBy: 'favorites')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?User $user = null;
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    private ?User $user;
 
     #[ORM\Id]
     #[ORM\ManyToOne(inversedBy: 'favorites')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?Commerce $commerce = null;
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    private ?Commerce $commerce;
 
-    #[ORM\Column(options: ['default' => 'CURRENT_TIMESTAMP'])]
-    private ?\DateTimeImmutable $createdAt = null;
+    #[ORM\Column(options: ['default' => new CurrentTimestamp()])]
+    private ?\DateTimeImmutable $createdAt;
 
     public function __construct(User $user, Commerce $commerce)
     {

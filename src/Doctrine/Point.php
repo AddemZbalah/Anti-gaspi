@@ -2,10 +2,10 @@
 
 namespace App\Doctrine;
 
-final class Point
+final readonly class Point
 {
     public function __construct(
-        public readonly float $longitude,
-        public readonly float $latitude,
+        public float $longitude,
+        public float $latitude,
     ) {}
 }

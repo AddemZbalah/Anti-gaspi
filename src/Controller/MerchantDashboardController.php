@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Form\FormError;
 use App\Entity\AbstractImage;
 use App\Entity\Commerce;
 use App\Entity\Offre;
@@ -47,12 +48,12 @@ class MerchantDashboardController extends AbstractController
         foreach ($commerces as $commerce) {
             array_push($reviews, ...$commerce->getReviews()->toArray());
         }
-        usort($reviews, static fn ($a, $b) => $b->getCreatedAt() <=> $a->getCreatedAt());
+        usort($reviews, static fn ($a, $b): int => $b->getCreatedAt() <=> $a->getCreatedAt());
         $averageRating = $reviews === [] ? null
             : round(array_sum(array_map(static fn ($r) => $r->getRating(), $reviews)) / count($reviews), 1);
 
-        usort($online, static fn (Offre $a, Offre $b) => $a->getPickupStart() <=> $b->getPickupStart());
-        usort($past, static fn (Offre $a, Offre $b) => $b->getPickupStart() <=> $a->getPickupStart());
+        usort($online, static fn (Offre $a, Offre $b): int => $a->getPickupStart() <=> $b->getPickupStart());
+        usort($past, static fn (Offre $a, Offre $b): int => $b->getPickupStart() <=> $a->getPickupStart());
 
         return $this->render('merchant/dashboard.html.twig', [
             'commerces' => $commerces,
@@ -98,7 +99,7 @@ class MerchantDashboardController extends AbstractController
             $start = $start->modify('+1 day');
         }
 
-        $offre = (new Offre())
+        $offre = new Offre()
             ->setCommerce($commerces[0])
             ->setPickupStart($start)
             ->setPickupEnd($start->modify('+1 hour'));
@@ -112,7 +113,7 @@ class MerchantDashboardController extends AbstractController
 
         $sourceStart = $source?->getPickupStart();
         $sourceEnd = $source?->getPickupEnd();
-        if ($source !== null && $sourceStart !== null && $sourceEnd !== null) {
+        if ($source instanceof Offre && $sourceStart instanceof \DateTimeImmutable && $sourceEnd instanceof \DateTimeImmutable) {
             $start = new \DateTimeImmutable('today '.$sourceStart->format('H:i'));
             if ($start < new \DateTimeImmutable()) {
                 $start = $start->modify('+1 day');
@@ -145,7 +146,7 @@ class MerchantDashboardController extends AbstractController
                 ->setCreatedAt(new \DateTimeImmutable())
                 ->setStatus(OffreStatus::ACTIVE);
 
-            if ($source !== null && $sourceImageCount > 0) {
+            if ($source instanceof Offre && $sourceImageCount > 0) {
                 $imageUploader->copyOffreImages($source, $offre);
             }
             $imageUploader->addToOffre($offre, ImageUploader::uploadedFiles($form->get('photos')->getData()));
@@ -181,7 +182,7 @@ class MerchantDashboardController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if ($offre->getQuantityTotal() < $reserved) {
-                $form->get('quantityTotal')->addError(new \Symfony\Component\Form\FormError(
+                $form->get('quantityTotal')->addError(new FormError(
                     sprintf('%d panier(s) déjà réservé(s) : la quantité ne peut pas être inférieure.', $reserved)
                 ));
             } else {
@@ -269,7 +270,7 @@ class MerchantDashboardController extends AbstractController
     {
         $deleteIds = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $request->request->all('delete_images'));
 
-        return count(array_filter($images, static fn ($img) => !in_array($img->getId(), $deleteIds, true)));
+        return count(array_filter($images, static fn (AbstractImage $img): bool => !in_array($img->getId(), $deleteIds, true)));
     }
 
     /**
@@ -295,7 +296,7 @@ class MerchantDashboardController extends AbstractController
         }
 
         $coverId = $request->request->getInt('cover_image');
-        usort($kept, static fn ($a, $b) => [$a->getId() !== $coverId, $a->getPosition()] <=> [$b->getId() !== $coverId, $b->getPosition()]);
+        usort($kept, static fn ($a, $b): int => [$a->getId() !== $coverId, $a->getPosition()] <=> [$b->getId() !== $coverId, $b->getPosition()]);
         foreach ($kept as $i => $image) {
             $image->setPosition($i);
         }
@@ -311,7 +312,7 @@ class MerchantDashboardController extends AbstractController
 
     private function assertOwnsCommerce(?Commerce $commerce): void
     {
-        if ($commerce === null || $commerce->getOwner() !== $this->currentUser()) {
+        if (!$commerce instanceof Commerce || $commerce->getOwner() !== $this->currentUser()) {
             throw $this->createAccessDeniedException();
         }
     }

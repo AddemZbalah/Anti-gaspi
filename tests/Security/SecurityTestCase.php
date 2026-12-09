@@ -52,7 +52,7 @@ abstract class SecurityTestCase extends WebTestCase
 
     protected function createCommerce(User $owner): Commerce
     {
-        $commerce = (new Commerce())
+        $commerce = new Commerce()
             ->setName('Commerce '.bin2hex(random_bytes(3)))
             ->setAddress('1 rue de la Paix, Paris')
             ->setCategory('Boulangerie')
@@ -69,7 +69,7 @@ abstract class SecurityTestCase extends WebTestCase
     protected function createOffre(Commerce $commerce, OffreStatus $status = OffreStatus::ACTIVE, string $pickupStart = '+1 hour', int $quantity = 5): Offre
     {
         $start = new \DateTimeImmutable($pickupStart);
-        $offre = (new Offre())
+        $offre = new Offre()
             ->setCommerce($commerce)
             ->setTitle('Panier '.bin2hex(random_bytes(3)))
             ->setOriginalPrice('10.00')
@@ -90,7 +90,7 @@ abstract class SecurityTestCase extends WebTestCase
 
     protected function createReservation(User $user, Offre $offre): Reservation
     {
-        $reservation = (new Reservation())
+        $reservation = new Reservation()
             ->setUser($user)
             ->setOffre($offre)
             ->setQuantity(1)

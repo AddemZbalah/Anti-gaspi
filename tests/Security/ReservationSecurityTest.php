@@ -2,6 +2,7 @@
 
 namespace App\Tests\Security;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Entity\Offre;
 use App\Entity\Reservation;
 use App\Enum\OffreStatus;
@@ -52,7 +53,7 @@ final class ReservationSecurityTest extends SecurityTestCase
         yield 'créneau de retrait déjà terminé' => [OffreStatus::ACTIVE, '-3 hours'];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('unavailableOffers')]
+    #[DataProvider('unavailableOffers')]
     public function testCannotReserveAnOfferThatIsNotOnline(OffreStatus $status, string $pickupStart): void
     {
         $merchant = $this->createUser(['ROLE_MERCHANT']);

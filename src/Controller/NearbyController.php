@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Point;
 use App\Entity\Offre;
 use App\Repository\CommerceRepository;
 use App\Service\Geocoder;
@@ -17,7 +18,7 @@ class NearbyController extends AbstractController
 {
     /** Rayons proposés à l'utilisateur, en kilomètres. */
     public const RADII_KM = [1, 2, 5, 10];
-    private const DEFAULT_RADIUS_KM = 2;
+    private const int DEFAULT_RADIUS_KM = 2;
 
     #[Route('/autour-de-moi', name: 'app_nearby', methods: ['GET'])]
     public function index(): Response
@@ -43,7 +44,7 @@ class NearbyController extends AbstractController
         $query = trim((string) $request->query->get('q', ''));
         if ($query !== '') {
             $point = $geocoder->geocode($query);
-            if ($point === null) {
+            if (!$point instanceof Point) {
                 return $this->json(['error' => 'Adresse introuvable. Essayez avec une ville ou un code postal.'], Response::HTTP_NOT_FOUND);
             }
             $lat = $point->latitude;
@@ -59,7 +60,7 @@ class NearbyController extends AbstractController
         $results = [];
         foreach ($commerceRepository->findNear($lat, $lng, $radius * 1000) as ['commerce' => $commerce, 'distance' => $distance]) {
             $offres = $commerce->getOffres()->filter(
-                static fn (Offre $o) => $o->isOnline() && $o->getQuantityAvailable() > 0
+                static fn (Offre $o): bool => $o->isOnline() && $o->getQuantityAvailable() > 0
             );
             $firstOffre = $offres->first() ?: null;
             $location = $commerce->getLocation();

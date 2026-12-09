@@ -11,7 +11,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @extends AbstractType<\App\Entity\Commerce>
+ * @extends AbstractType<Commerce>
  */
 class CommerceType extends AbstractType
 {
@@ -56,8 +56,8 @@ class CommerceType extends AbstractType
                         new Assert\Image(
                             maxSize: '8M',
                             mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-                            mimeTypesMessage: 'Formats acceptés : JPG, PNG ou WebP.',
                             maxSizeMessage: 'Chaque photo doit faire moins de {{ limit }} {{ suffix }}.',
+                            mimeTypesMessage: 'Formats acceptés : JPG, PNG ou WebP.',
                         ),
                     ]),
                 ],

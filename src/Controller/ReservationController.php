@@ -70,7 +70,7 @@ class ReservationController extends AbstractController
             return $this->redirectToRoute('app_offre_show', ['id' => $offre->getId()]);
         }
 
-        $reservation = (new Reservation())
+        $reservation = new Reservation()
             ->setUser($user)
             ->setOffre($offre)
             ->setQuantity(1)

@@ -53,6 +53,8 @@ jobs:
         run: |
           docker compose exec -T php bin/console cache:warmup
           docker compose exec -T php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Rector (aucune modification en attente)
+        run: docker compose exec -T php vendor/bin/rector process --dry-run --no-progress-bar
       - name: Composer audit
         run: docker compose exec -T php composer audit
       # Uncomment when the homepage is configured, or change the path to check
