@@ -6,7 +6,7 @@
 
 {% macro reservation_card(reservation) %}
     {% import '_ui.html.twig' as ui %}
-    {% set offre = reservation.offer %}
+    {% set offre = reservation.offre %}
     {% set status = reservation.status.value %}
     {% set isActive = status in ['pending', 'confirmed'] %}
     {% set theme = ui.category_theme(offre.commerce.category)|trim|split('|') %}

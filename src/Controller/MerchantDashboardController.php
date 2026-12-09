@@ -251,7 +251,7 @@ class MerchantDashboardController extends AbstractController
             $this->addFlash('success', sprintf(
                 'Retrait validé : %d × « %s » pour %s.',
                 $reservation->getQuantity(),
-                $reservation->getOffer()->getTitle(),
+                $reservation->getOffre()->getTitle(),
                 $reservation->getUser()->getUserIdentifier(),
             ));
         }

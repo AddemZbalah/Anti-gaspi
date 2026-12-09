@@ -30,7 +30,7 @@ class ReviewController extends AbstractController
 
         $hasCollected = (bool) $reservationRepository->createQueryBuilder('r')
             ->select('COUNT(r.id)')
-            ->join('r.offer', 'o')
+            ->join('r.offre', 'o')
             ->andWhere('r.user = :user')
             ->andWhere('o.commerce = :commerce')
             ->andWhere('r.status = :collected')

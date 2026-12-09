@@ -29,7 +29,7 @@ class ReservationRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('r')
             ->addSelect('o', 'c', 'u')
-            ->join('r.offer', 'o')
+            ->join('r.offre', 'o')
             ->join('o.commerce', 'c')
             ->join('r.user', 'u')
             ->andWhere('c.owner = :owner')
@@ -46,7 +46,7 @@ class ReservationRepository extends ServiceEntityRepository
     {
         /** @var Reservation|null */
         return $this->createQueryBuilder('r')
-            ->join('r.offer', 'o')
+            ->join('r.offre', 'o')
             ->join('o.commerce', 'c')
             ->andWhere('c.owner = :owner')
             ->andWhere('r.pickupCode = :code')
@@ -67,7 +67,7 @@ class ReservationRepository extends ServiceEntityRepository
         /** @var array{saved: int|string, revenue: float|string} $row */
         $row = $this->createQueryBuilder('r')
             ->select('COALESCE(SUM(r.quantity), 0) AS saved', 'COALESCE(SUM(o.discountedPrice * r.quantity), 0) AS revenue')
-            ->join('r.offer', 'o')
+            ->join('r.offre', 'o')
             ->join('o.commerce', 'c')
             ->andWhere('c.owner = :owner')
             ->andWhere('r.status = :collected')

@@ -13,3 +13,7 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+###> dumps de base (données personnelles, hachés de mots de passe) ###
+*.sql
+###< dumps de base ###

@@ -82,7 +82,7 @@
                             <span class="nearby-item__body">
                                 <strong>${escapeHtml(c.name)}</strong>
                                 <span class="nearby-item__meta">${escapeHtml(c.category)} · ${formatDistance(c.distance)}${c.rating !== null ? ' · ★ ' + c.rating.toFixed(1).replace('.', ',') : ''}</span>
-                                <span class="nearby-item__offers${c.offersCount > 0 ? ' has-offers' : ''}">${offersLabel(c.offersCount)}</span>
+                                <span class="nearby-item__offers${c.offresCount > 0 ? ' has-offers' : ''}">${offersLabel(c.offresCount)}</span>
                             </span>
                         </button>
                     </li>`).join('');
@@ -91,9 +91,9 @@
                     const popup = `
                         <strong>${escapeHtml(c.name)}</strong><br>
                         <span>${escapeHtml(c.address)}</span><br>
-                        <span>${formatDistance(c.distance)} · ${offersLabel(c.offersCount)}</span>
-                        ${c.offerUrl ? `<br><a href="${escapeHtml(c.offerUrl)}">Voir l’offre →</a>` : ''}`;
-                    const marker = L.marker([c.lat, c.lng], { icon: shopIcon(c.offersCount), title: c.name })
+                        <span>${formatDistance(c.distance)} · ${offersLabel(c.offresCount)}</span>
+                        ${c.offreUrl ? `<br><a href="${escapeHtml(c.offreUrl)}">Voir l’offre →</a>` : ''}`;
+                    const marker = L.marker([c.lat, c.lng], { icon: shopIcon(c.offresCount), title: c.name })
                         .bindPopup(popup)
                         .addTo(layer);
                     markers.set(String(c.id), marker);
