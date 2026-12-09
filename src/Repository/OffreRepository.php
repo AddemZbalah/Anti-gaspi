@@ -23,11 +23,11 @@ class OffreRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('offre')
             ->andWhere('offre.status LIKE :status')
-            ->andWhere('offre.quantity_available > 0')
-            ->andWhere('offre.pickup_end > :now')
+            ->andWhere('offre.quantityAvailable > 0')
+            ->andWhere('offre.pickupEnd > :now')
             ->setParameter('status', '%active%')
             ->setParameter('now', new \DateTimeImmutable())
-            ->orderBy('offre.pickup_start', 'ASC')
+            ->orderBy('offre.pickupStart', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
