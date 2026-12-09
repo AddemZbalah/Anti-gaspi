@@ -14,7 +14,7 @@
         <ul class="photo-grid" aria-label="Photos actuelles">
             {% for image in images %}
                 <li class="photo-tile">
-                    <img src="{{ image.url }}" alt="Photo {{ loop.index }}" loading="lazy">
+                    <img src="{{ asset(image.path) }}" alt="Photo {{ loop.index }}" loading="lazy">
                     <label class="photo-tile__cover" title="Utiliser comme couverture">
                         <input type="radio" name="cover_image" value="{{ image.id }}" {% if loop.first %}checked{% endif %}>
                         <span>Couverture</span>

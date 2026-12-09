@@ -43,7 +43,7 @@
                         <p class="help">{{ ui.icon('check', 16) }} Les {{ sourceImages|length }} photo(s) de l’offre d’origine seront reprises :</p>
                         <ul class="photo-grid">
                             {% for image in sourceImages %}
-                                <li class="photo-tile"><img src="{{ image.url }}" alt="Photo reprise {{ loop.index }}" loading="lazy"></li>
+                                <li class="photo-tile"><img src="{{ asset(image.path) }}" alt="Photo reprise {{ loop.index }}" loading="lazy"></li>
                             {% endfor %}
                         </ul>
                     </div>

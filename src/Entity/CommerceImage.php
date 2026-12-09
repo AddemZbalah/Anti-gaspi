@@ -39,10 +39,10 @@ class CommerceImage
         $this->createdAt = new \DateTimeImmutable();
     }
 
-    /** Chemin public, à utiliser dans un <img src>. */
-    public function getUrl(): string
+    /** Chemin relatif au dossier public/, à passer à asset() : {{ asset(image.path) }}. */
+    public function getPath(): string
     {
-        return '/'.self::UPLOAD_DIR.'/'.$this->filename;
+        return self::UPLOAD_DIR.'/'.$this->filename;
     }
 
     public function getId(): ?int
