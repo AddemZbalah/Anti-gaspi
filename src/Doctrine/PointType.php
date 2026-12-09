@@ -7,7 +7,7 @@ use Doctrine\DBAL\Types\Type;
 
 final class PointType extends Type
 {
-    public const NAME = 'point';
+    public const string NAME = 'point';
 
     public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
     {

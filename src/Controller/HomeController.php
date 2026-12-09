@@ -28,7 +28,7 @@ class HomeController extends AbstractController
                     $matchingIds[] = $offre->getId();
                 }
             }
-            usort($offres, static fn (Offre $a, Offre $b) => in_array($b->getId(), $matchingIds, true) <=> in_array($a->getId(), $matchingIds, true));
+            usort($offres, static fn (Offre $a, Offre $b): int => in_array($b->getId(), $matchingIds, true) <=> in_array($a->getId(), $matchingIds, true));
         }
 
         return $this->render('home/index.html.twig', [

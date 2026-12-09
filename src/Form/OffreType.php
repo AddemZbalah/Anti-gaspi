@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use Doctrine\ORM\QueryBuilder;
 use App\Entity\Commerce;
 use App\Entity\Offre;
 use App\Entity\Preference;
@@ -21,7 +22,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * @extends AbstractType<\App\Entity\Offre>
+ * @extends AbstractType<Offre>
  */
 class OffreType extends AbstractType
 {
@@ -71,12 +72,12 @@ class OffreType extends AbstractType
             ->add('quantityTotal', IntegerType::class, [
                 'label' => 'Nombre de paniers',
                 'attr' => ['min' => 1, 'placeholder' => '5'],
-                'constraints' => [new Assert\NotBlank(), new Assert\Range(min: 1, max: 999, notInRangeMessage: 'Entre {{ min }} et {{ max }} paniers.')],
+                'constraints' => [new Assert\NotBlank(), new Assert\Range(notInRangeMessage: 'Entre {{ min }} et {{ max }} paniers.', min: 1, max: 999)],
             ])
             ->add('preferences', EntityType::class, [
                 'class' => Preference::class,
-                'choice_label' => static fn (Preference $p) => ucfirst((string) $p->getName()),
-                'query_builder' => static fn (EntityRepository $repo) => $repo->createQueryBuilder('p')->orderBy('p.name', 'ASC'),
+                'choice_label' => static fn (Preference $p): string => ucfirst((string) $p->getName()),
+                'query_builder' => static fn (EntityRepository $repo): QueryBuilder => $repo->createQueryBuilder('p')->orderBy('p.name', \SortDirection::Ascending),
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,
@@ -96,8 +97,8 @@ class OffreType extends AbstractType
                         new Assert\Image(
                             maxSize: '8M',
                             mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-                            mimeTypesMessage: 'Formats acceptés : JPG, PNG ou WebP.',
                             maxSizeMessage: 'Chaque photo doit faire moins de {{ limit }} {{ suffix }}.',
+                            mimeTypesMessage: 'Formats acceptés : JPG, PNG ou WebP.',
                         ),
                     ]),
                 ],
@@ -137,12 +138,12 @@ class OffreType extends AbstractType
                 ->atPath('discountedPrice')->addViolation();
         }
 
-        if ($offre->getPickupStart() && $offre->getPickupEnd() && $offre->getPickupEnd() <= $offre->getPickupStart()) {
+        if ($offre->getPickupStart() instanceof \DateTimeImmutable && $offre->getPickupEnd() instanceof \DateTimeImmutable && $offre->getPickupEnd() <= $offre->getPickupStart()) {
             $context->buildViolation('La fin du retrait doit être après le début.')
                 ->atPath('pickupEnd')->addViolation();
         }
 
-        if ($offre->getId() === null && $offre->getPickupEnd() && $offre->getPickupEnd() <= new \DateTimeImmutable()) {
+        if ($offre->getId() === null && $offre->getPickupEnd() instanceof \DateTimeImmutable && $offre->getPickupEnd() <= new \DateTimeImmutable()) {
             $context->buildViolation('Le créneau de retrait est déjà passé.')
                 ->atPath('pickupEnd')->addViolation();
         }

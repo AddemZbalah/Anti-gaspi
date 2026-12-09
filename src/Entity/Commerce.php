@@ -61,7 +61,7 @@ class Commerce
      * @var Collection<int, CommerceImage>
      */
     #[ORM\OneToMany(targetEntity: CommerceImage::class, mappedBy: 'commerce', cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
+    #[ORM\OrderBy(['position' => \SortDirection::Ascending, 'id' => \SortDirection::Ascending])]
     private Collection $images;
 
     #[ORM\Column(type: 'point', nullable: true)]

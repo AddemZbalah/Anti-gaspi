@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Schema\DefaultExpression\CurrentTimestamp;
 use App\Repository\ReservationRepository;
 use Doctrine\ORM\Mapping as ORM;
 use App\Enum\ReservationStatus;
@@ -32,8 +33,8 @@ class Reservation
     #[ORM\Column(length: 255, enumType: ReservationStatus::class)]
     private ?ReservationStatus $status = ReservationStatus::Pending;
 
-    #[ORM\Column(nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
-    private ?\DateTimeImmutable $reservedAt = null;
+    #[ORM\Column(nullable: true, options: ['default' => new CurrentTimestamp()])]
+    private ?\DateTimeImmutable $reservedAt;
 
     public function __construct()
     {

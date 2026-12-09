@@ -11,7 +11,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @extends AbstractType<\App\Entity\Review>
+ * @extends AbstractType<Review>
  */
 class ReviewType extends AbstractType
 {

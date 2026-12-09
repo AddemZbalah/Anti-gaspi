@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Schema\DefaultExpression\CurrentTimestamp;
 use App\Enum\NotificationType;
 use App\Repository\NotificationRepository;
 use Doctrine\DBAL\Types\Types;
@@ -30,8 +31,8 @@ class Notification
     #[ORM\Column(options: ['default' => false])]
     private bool $isRead = false;
 
-    #[ORM\Column(options: ['default' => 'CURRENT_TIMESTAMP'])]
-    private ?\DateTimeImmutable $createdAt = null;
+    #[ORM\Column(options: ['default' => new CurrentTimestamp()])]
+    private ?\DateTimeImmutable $createdAt;
 
     public function __construct()
     {

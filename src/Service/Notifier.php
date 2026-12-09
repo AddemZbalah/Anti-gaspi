@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use App\Entity\Commerce;
 use App\Entity\Notification;
 use App\Entity\Offre;
 use App\Entity\Reservation;
@@ -21,7 +20,7 @@ class Notifier
 
     public function notify(User $user, NotificationType $type, string $message): Notification
     {
-        $notification = (new Notification())
+        $notification = new Notification()
             ->setUser($user)
             ->setType($type)
             ->setMessage($message)
@@ -37,7 +36,7 @@ class Notifier
         $offre = $reservation->getOffre();
         $start = $offre->getPickupStart();
         $end = $offre->getPickupEnd();
-        if ($start === null || $end === null) {
+        if (!$start instanceof \DateTimeImmutable || !$end instanceof \DateTimeImmutable) {
             throw new \LogicException('Offre sans créneau de retrait.');
         }
 

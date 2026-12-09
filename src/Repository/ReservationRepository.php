@@ -18,7 +18,7 @@ class ReservationRepository extends ServiceEntityRepository
         parent::__construct($registry, Reservation::class);
     }
 
-    private const OPEN_STATUSES = [ReservationStatus::Pending->value, ReservationStatus::Confirmed->value];
+    private const array OPEN_STATUSES = [ReservationStatus::Pending->value, ReservationStatus::Confirmed->value];
 
     /**
      * Réservations à retirer dans les commerces d'un commerçant.
@@ -36,8 +36,8 @@ class ReservationRepository extends ServiceEntityRepository
             ->andWhere('r.status IN (:statuses)')
             ->setParameter('owner', $owner)
             ->setParameter('statuses', self::OPEN_STATUSES)
-            ->orderBy('o.pickupStart', 'ASC')
-            ->addOrderBy('r.reservedAt', 'ASC')
+            ->orderBy('o.pickupStart', \SortDirection::Ascending)
+            ->addOrderBy('r.reservedAt', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

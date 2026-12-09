@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Schema\DefaultExpression\CurrentTimestamp;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -24,7 +25,7 @@ abstract class AbstractImage
     #[ORM\Column(type: Types::SMALLINT, options: ['default' => 0])]
     protected ?int $position = 0;
 
-    #[ORM\Column(options: ['default' => 'CURRENT_TIMESTAMP'])]
+    #[ORM\Column(options: ['default' => new CurrentTimestamp()])]
     protected ?\DateTimeImmutable $createdAt = null;
 
     public function __construct()

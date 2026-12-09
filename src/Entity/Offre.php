@@ -70,7 +70,7 @@ class Offre
      * @var Collection<int, OffreImage>
      */
     #[ORM\OneToMany(targetEntity: OffreImage::class, mappedBy: 'offre', cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
+    #[ORM\OrderBy(['position' => \SortDirection::Ascending, 'id' => \SortDirection::Ascending])]
     private Collection $images;
 
     public function __construct()
@@ -221,7 +221,7 @@ class Offre
     public function isOnline(): bool
     {
         return $this->status === OffreStatus::ACTIVE
-            && $this->pickupEnd !== null
+            && $this->pickupEnd instanceof \DateTimeImmutable
             && $this->pickupEnd > new \DateTimeImmutable();
     }
 

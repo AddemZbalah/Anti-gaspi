@@ -110,6 +110,6 @@ final class RegistrationSecurityTest extends SecurityTestCase
     {
         $this->em()->clear();
 
-        return static::getContainer()->get(UserRepository::class)->findOneBy(['mail' => $mail]);
+        return self::getContainer()->get(UserRepository::class)->findOneBy(['mail' => $mail]);
     }
 }

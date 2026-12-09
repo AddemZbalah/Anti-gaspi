@@ -37,7 +37,7 @@ final class AdminSecurityTest extends SecurityTestCase
         $this->client->submit($form);
         self::assertResponseRedirects();
 
-        $created = static::getContainer()->get(UserRepository::class)->findOneBy(['mail' => $mail]);
+        $created = self::getContainer()->get(UserRepository::class)->findOneBy(['mail' => $mail]);
         self::assertInstanceOf(User::class, $created);
         self::assertNotSame('motdepasseclair', $created->getPassword());
         self::assertTrue(password_verify('motdepasseclair', (string) $created->getPassword()));

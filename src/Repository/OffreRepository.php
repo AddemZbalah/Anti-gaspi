@@ -28,7 +28,7 @@ class OffreRepository extends ServiceEntityRepository
             ->andWhere('offre.pickupEnd > :now')
             ->setParameter('status', OffreStatus::ACTIVE)
             ->setParameter('now', new \DateTimeImmutable())
-            ->orderBy('offre.pickupStart', 'ASC')
+            ->orderBy('offre.pickupStart', \SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
