@@ -39,10 +39,16 @@ class OffreImage
         $this->createdAt = new \DateTimeImmutable();
     }
 
-    /** Chemin public, à utiliser dans un <img src>. */
+    /** Chemin relatif au dossier public/, à passer à asset() : {{ asset(image.path) }}. */
+    public function getPath(): string
+    {
+        return self::UPLOAD_DIR.'/'.$this->filename;
+    }
+
+    /** @deprecated utiliser asset(image.path) */
     public function getUrl(): string
     {
-        return '/'.self::UPLOAD_DIR.'/'.$this->filename;
+        return '/'.$this->getPath();
     }
 
     public function getId(): ?int
