@@ -45,12 +45,6 @@ class OffreImage
         return self::UPLOAD_DIR.'/'.$this->filename;
     }
 
-    /** @deprecated utiliser asset(image.path) */
-    public function getUrl(): string
-    {
-        return '/'.$this->getPath();
-    }
-
     public function getId(): ?int
     {
         return $this->id;
