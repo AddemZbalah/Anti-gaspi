@@ -72,7 +72,7 @@ class MerchantDashboardController extends AbstractController
     {
         $this->assertCsrf('pickup_validate', $request);
 
-        $code = strtoupper(preg_replace('/\s+/', '', (string) $request->request->get('code')));
+        $code = strtoupper((string) preg_replace('/\s+/', '', (string) $request->request->get('code')));
         $reservation = $code !== '' ? $reservationRepository->findOpenByCodeForOwner($this->currentUser(), $code) : null;
 
         if (!$reservation instanceof Reservation) {
@@ -105,21 +105,28 @@ class MerchantDashboardController extends AbstractController
             ->setPickupEnd($start->modify('+1 hour'));
 
         // « Republier » : pré-remplit avec une ancienne offre du commerçant, sur le même horaire au prochain jour possible.
+        // Seulement si l'offre source appartient bien au commerçant connecté (le paramètre « from » vient de l'URL).
         $source = $request->query->getInt('from') ? $this->em->find(Offre::class, $request->query->getInt('from')) : null;
-        if ($source instanceof Offre && $source->getCommerce()?->getOwner() === $this->currentUser()) {
-            $start = new \DateTimeImmutable('today '.$source->getPickupStart()->format('H:i'));
+        if (!$source instanceof Offre || $source->getCommerce()?->getOwner() !== $this->currentUser()) {
+            $source = null;
+        }
+
+        $sourceStart = $source?->getPickupStart();
+        $sourceEnd = $source?->getPickupEnd();
+        if ($source !== null && $sourceStart !== null && $sourceEnd !== null) {
+            $start = new \DateTimeImmutable('today '.$sourceStart->format('H:i'));
             if ($start < new \DateTimeImmutable()) {
                 $start = $start->modify('+1 day');
             }
-            $duration = $source->getPickupEnd()->getTimestamp() - $source->getPickupStart()->getTimestamp();
+            $duration = $sourceEnd->getTimestamp() - $sourceStart->getTimestamp();
 
             $offre
                 ->setCommerce($source->getCommerce())
-                ->setTitle($source->getTitle())
+                ->setTitle((string) $source->getTitle())
                 ->setDescription($source->getDescription())
-                ->setOriginalPrice($source->getOriginalPrice())
-                ->setDiscountedPrice($source->getDiscountedPrice())
-                ->setQuantityTotal($source->getQuantityTotal())
+                ->setOriginalPrice((string) $source->getOriginalPrice())
+                ->setDiscountedPrice((string) $source->getDiscountedPrice())
+                ->setQuantityTotal((int) $source->getQuantityTotal())
                 ->setPickupStart($start)
                 ->setPickupEnd($start->modify(sprintf('+%d seconds', max(900, $duration))));
 
@@ -128,23 +135,21 @@ class MerchantDashboardController extends AbstractController
             }
         }
 
-        // Seulement si l'offre source appartient bien au commerçant connecté (le paramètre « from » vient de l'URL).
-        $ownsSource = $source instanceof Offre && $source->getCommerce()?->getOwner() === $this->currentUser();
-        $sourceImageCount = $ownsSource ? $source->getImages()->count() : 0;
+        $sourceImageCount = $source?->getImages()->count() ?? 0;
         $form = $this->createForm(OffreType::class, $offre, ['commerces' => $commerces, 'existing_images' => $sourceImageCount]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->assertOwnsCommerce($offre->getCommerce());
             $offre
-                ->setQuantityAvailable($offre->getQuantityTotal())
+                ->setQuantityAvailable((int) $offre->getQuantityTotal())
                 ->setCreatedAt(new \DateTimeImmutable())
                 ->setStatus([OffreStatus::ACTIVE]);
 
-            if ($sourceImageCount > 0) {
+            if ($source !== null && $sourceImageCount > 0) {
                 $imageUploader->copyOffreImages($source, $offre);
             }
-            $imageUploader->addToOffre($offre, $form->get('photos')->getData() ?? []);
+            $imageUploader->addToOffre($offre, ImageUploader::uploadedFiles($form->get('photos')->getData()));
 
             $this->em->persist($offre);
             $notified = $notifier->newOffer($offre);
@@ -159,7 +164,7 @@ class MerchantDashboardController extends AbstractController
             'form' => $form,
             'offre' => $offre,
             'isNew' => true,
-            'sourceImages' => $sourceImageCount > 0 ? $source->getImages() : [],
+            'sourceImages' => $source?->getImages() ?? [],
         ]);
     }
 
@@ -183,7 +188,7 @@ class MerchantDashboardController extends AbstractController
             } else {
                 $offre->setQuantityAvailable($offre->getQuantityTotal() - $reserved);
                 $this->applyImageChanges($offre->getImages()->toArray(), $request, $imageUploader, $offre->removeImage(...));
-                $imageUploader->addToOffre($offre, $form->get('photos')->getData() ?? []);
+                $imageUploader->addToOffre($offre, ImageUploader::uploadedFiles($form->get('photos')->getData()));
                 $this->em->flush();
                 $this->addFlash('success', 'Offre mise à jour.');
 
@@ -223,7 +228,7 @@ class MerchantDashboardController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->applyImageChanges($commerce->getImages()->toArray(), $request, $imageUploader, $commerce->removeImage(...));
-            $imageUploader->addToCommerce($commerce, $form->get('photos')->getData() ?? []);
+            $imageUploader->addToCommerce($commerce, ImageUploader::uploadedFiles($form->get('photos')->getData()));
             $commerce->setLocation($geocoder->geocode($commerce->getAddress()));
             $this->em->flush();
             $this->addFlash('success', 'Informations du commerce mises à jour.');
@@ -263,7 +268,7 @@ class MerchantDashboardController extends AbstractController
      */
     private function keptImageCount(array $images, Request $request): int
     {
-        $deleteIds = array_map('intval', $request->request->all('delete_images'));
+        $deleteIds = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $request->request->all('delete_images'));
 
         return count(array_filter($images, static fn ($img) => !in_array($img->getId(), $deleteIds, true)));
     }
@@ -272,12 +277,14 @@ class MerchantDashboardController extends AbstractController
      * Applique les choix du formulaire photos : suppressions cochées (fichier + ligne)
      * et photo de couverture choisie, qui passe en première position.
      *
-     * @param array<CommerceImage|OffreImage> $images
-     * @param callable(CommerceImage|OffreImage): mixed $detach retire l'image de son parent (orphanRemoval supprime la ligne)
+     * @template T of CommerceImage|OffreImage
+     *
+     * @param array<T>           $images
+     * @param callable(T): mixed $detach retire l'image de son parent (orphanRemoval supprime la ligne)
      */
     private function applyImageChanges(array $images, Request $request, ImageUploader $uploader, callable $detach): void
     {
-        $deleteIds = array_map('intval', $request->request->all('delete_images'));
+        $deleteIds = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $request->request->all('delete_images'));
         $kept = [];
         foreach ($images as $image) {
             if (in_array($image->getId(), $deleteIds, true)) {

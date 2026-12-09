@@ -33,9 +33,9 @@ class Favorite
         $this->created_at = new \DateTimeImmutable();
     }
 
-    public function getUser(): ?User
+    public function getUser(): User
     {
-        return $this->user;
+        return $this->user ?? throw new \LogicException('Favori sans utilisateur.');
     }
 
     public function setUser(?User $user): static
@@ -45,9 +45,9 @@ class Favorite
         return $this;
     }
 
-    public function getCommerce(): ?Commerce
+    public function getCommerce(): Commerce
     {
-        return $this->commerce;
+        return $this->commerce ?? throw new \LogicException('Favori sans commerce.');
     }
 
     public function setCommerce(?Commerce $commerce): static

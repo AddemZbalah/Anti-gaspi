@@ -35,7 +35,7 @@ final class PointType extends Type
 
     public function convertToPHPValue($value, AbstractPlatform $platform): ?Point
     {
-        if ($value === null) {
+        if (!is_string($value)) {
             return null;
         }
 

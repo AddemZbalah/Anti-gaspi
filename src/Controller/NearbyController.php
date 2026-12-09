@@ -61,14 +61,18 @@ class NearbyController extends AbstractController
                 static fn (Offre $o) => $o->isOnline() && $o->getQuantityAvailable() > 0
             );
             $firstOffer = $offers->first() ?: null;
+            $location = $commerce->getLocation();
+            if ($location === null) {
+                continue; // findNear() ne renvoie que des commerces géolocalisés
+            }
 
             $results[] = [
                 'id' => $commerce->getId(),
                 'name' => $commerce->getName(),
                 'category' => $commerce->getCategory() ?: 'Commerce',
                 'address' => $commerce->getAddress(),
-                'lat' => $commerce->getLocation()->latitude,
-                'lng' => $commerce->getLocation()->longitude,
+                'lat' => $location->latitude,
+                'lng' => $location->longitude,
                 'distance' => (int) round($distance),
                 'rating' => $commerce->getAverageRating(),
                 'image' => $commerce->getCoverImage()?->getUrl(),

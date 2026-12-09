@@ -44,6 +44,7 @@ class ReservationRepository extends ServiceEntityRepository
 
     public function findOpenByCodeForOwner(User $owner, string $code): ?Reservation
     {
+        /** @var Reservation|null */
         return $this->createQueryBuilder('r')
             ->join('r.offer', 'o')
             ->join('o.commerce', 'c')
@@ -63,6 +64,7 @@ class ReservationRepository extends ServiceEntityRepository
      */
     public function getCollectedStatsForOwner(User $owner): array
     {
+        /** @var array{saved: int|string, revenue: float|string} $row */
         $row = $this->createQueryBuilder('r')
             ->select('COALESCE(SUM(r.quantity), 0) AS saved', 'COALESCE(SUM(o.discounted_price * r.quantity), 0) AS revenue')
             ->join('r.offer', 'o')

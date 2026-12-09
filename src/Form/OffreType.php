@@ -6,6 +6,7 @@ use App\Entity\Commerce;
 use App\Entity\Offre;
 use App\Entity\Preference;
 use App\Service\ImageUploader;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -19,13 +20,17 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
+/**
+ * @extends AbstractType<\App\Entity\Offre>
+ */
 class OffreType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         /** @var Commerce[] $commerces */
         $commerces = $options['commerces'];
-        $remaining = max(0, ImageUploader::MAX_IMAGES - $options['existing_images']);
+        $existing = $options['existing_images'];
+        $remaining = max(0, ImageUploader::MAX_IMAGES - (is_int($existing) ? $existing : 0));
 
         if (count($commerces) > 1) {
             $builder->add('commerce', EntityType::class, [
@@ -70,8 +75,8 @@ class OffreType extends AbstractType
             ])
             ->add('preferences', EntityType::class, [
                 'class' => Preference::class,
-                'choice_label' => static fn (Preference $p) => ucfirst($p->getName()),
-                'query_builder' => static fn ($repo) => $repo->createQueryBuilder('p')->orderBy('p.name', 'ASC'),
+                'choice_label' => static fn (Preference $p) => ucfirst((string) $p->getName()),
+                'query_builder' => static fn (EntityRepository $repo) => $repo->createQueryBuilder('p')->orderBy('p.name', 'ASC'),
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,

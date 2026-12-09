@@ -35,6 +35,11 @@ class Notifier
     public function reservationConfirmed(Reservation $reservation): void
     {
         $offre = $reservation->getOffer();
+        $start = $offre->getPickupStart();
+        $end = $offre->getPickupEnd();
+        if ($start === null || $end === null) {
+            throw new \LogicException('Offre sans créneau de retrait.');
+        }
 
         $this->notify(
             $reservation->getUser(),
@@ -42,11 +47,11 @@ class Notifier
             sprintf(
                 'Votre réservation « %s » chez %s est confirmée. Code de retrait : %s — retrait le %s entre %s et %s.',
                 $offre->getTitle(),
-                $offre->getCommerce()->getName(),
+                $offre->getCommerce()?->getName(),
                 $reservation->getPickupCode(),
-                $offre->getPickupStart()->format('d/m'),
-                $offre->getPickupStart()->format('H:i'),
-                $offre->getPickupEnd()->format('H:i'),
+                $start->format('d/m'),
+                $start->format('H:i'),
+                $end->format('H:i'),
             ),
         );
     }
@@ -54,7 +59,7 @@ class Notifier
     /** Prévient les clients qui ont mis le commerce en favori. */
     public function newOffer(Offre $offre): int
     {
-        $commerce = $offre->getCommerce();
+        $commerce = $offre->getCommerce() ?? throw new \LogicException('Offre sans commerce.');
         $count = 0;
 
         foreach ($commerce->getFavorites() as $favorite) {

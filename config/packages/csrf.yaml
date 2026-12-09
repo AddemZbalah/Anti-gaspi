@@ -8,4 +8,5 @@ framework:
         stateless_token_ids:
             - submit
             - authenticate
-            - logout
+            # « logout » n'est pas stateless : c'est un lien GET, qui n'envoie pas d'en-tête Origin.
+            # Un jeton lié à la session est donc plus fiable que la vérification du Referer.

@@ -119,7 +119,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getUserIdentifier(): string
     {
-        return (string) $this->mail;
+        if ($this->mail === null || $this->mail === '') {
+            throw new \LogicException('Utilisateur sans adresse e-mail.');
+        }
+
+        return $this->mail;
     }
 
     /**
@@ -165,7 +169,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __serialize(): array
     {
         $data = (array) $this;
-        $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
+        $data["\0" . self::class . "\0password"] = hash('crc32c', (string) $this->password);
         
         return $data;
     }
@@ -336,7 +340,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** @return int[] identifiants des préférences alimentaires, pour les filtres côté front */
     public function getPreferenceIds(): array
     {
-        return $this->preferences->map(static fn (Preference $p) => $p->getId())->getValues();
+        return $this->preferences->map(static fn (Preference $p) => (int) $p->getId())->getValues();
     }
 
     public function getUnreadNotificationsCount(): int
