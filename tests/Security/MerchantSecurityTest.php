@@ -126,7 +126,7 @@ final class MerchantSecurityTest extends SecurityTestCase
         $this->client->loginUser($attacker);
 
         $token = $this->csrfTokenFrom('/merchant', '/merchant/retrait');
-        $this->client->request('POST', '/merchant/retrait', ['_token' => $token, 'code' => $reservation->getPickupCode()]);
+        $this->client->request('POST', '/merchant/retrait', ['pickup_code' => ['_token' => $token, 'code' => $reservation->getPickupCode()]]);
 
         /** @var Reservation $reservation */
         $reservation = $this->reload($reservation);
@@ -140,9 +140,10 @@ final class MerchantSecurityTest extends SecurityTestCase
         $reservation = $this->createReservation($this->createUser(), $offre);
         $this->client->loginUser($merchant);
 
-        $this->client->request('POST', '/merchant/retrait', ['code' => $reservation->getPickupCode()]);
+        $this->client->request('POST', '/merchant/retrait', ['pickup_code' => ['code' => $reservation->getPickupCode()]]);
 
-        self::assertResponseStatusCodeSame(403);
+        // Formulaire refusé (jeton absent) : retour au tableau de bord, retrait non validé.
+        self::assertResponseRedirects('/merchant');
         /** @var Reservation $reservation */
         $reservation = $this->reload($reservation);
         self::assertSame(ReservationStatus::Confirmed, $reservation->getStatus());
@@ -156,7 +157,7 @@ final class MerchantSecurityTest extends SecurityTestCase
         $this->client->loginUser($merchant);
 
         $token = $this->csrfTokenFrom('/merchant', '/merchant/retrait');
-        $this->client->request('POST', '/merchant/retrait', ['_token' => $token, 'code' => $reservation->getPickupCode()]);
+        $this->client->request('POST', '/merchant/retrait', ['pickup_code' => ['_token' => $token, 'code' => $reservation->getPickupCode()]]);
 
         /** @var Reservation $reservation */
         $reservation = $this->reload($reservation);

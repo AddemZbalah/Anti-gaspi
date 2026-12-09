@@ -13,13 +13,16 @@ use App\Enum\ReservationStatus;
 use App\Form\CommerceType;
 use App\Service\Geocoder;
 use App\Form\OffreType;
+use App\Form\PickupCodeType;
 use App\Repository\ReservationRepository;
 use App\Service\ImageUploader;
 use App\Service\Notifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -57,6 +60,7 @@ class MerchantDashboardController extends AbstractController
 
         return $this->render('merchant/dashboard.html.twig', [
             'commerces' => $commerces,
+            'pickupForm' => $this->createPickupForm(),
             'onlineOffres' => $online,
             'pastOffres' => array_slice($past, 0, 10),
             'upcoming' => $reservationRepository->findUpcomingForOwner($user),
@@ -70,10 +74,17 @@ class MerchantDashboardController extends AbstractController
     #[Route('/retrait', name: 'pickup_validate', methods: ['POST'])]
     public function validatePickup(Request $request, ReservationRepository $reservationRepository): Response
     {
-        $this->assertCsrf('pickup_validate', $request);
+        $form = $this->createPickupForm();
+        $form->handleRequest($request);
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $this->addFlash('error', 'Code de retrait invalide ou formulaire expiré.');
 
-        $code = strtoupper((string) preg_replace('/\s+/', '', (string) $request->request->get('code')));
-        $reservation = $code !== '' ? $reservationRepository->findOpenByCodeForOwner($this->currentUser(), $code) : null;
+            return $this->redirectToRoute('app_merchant_dashboard');
+        }
+
+        $code = $form->get('code')->getData();
+        $code = \is_string($code) ? $code : '';
+        $reservation = $reservationRepository->findOpenByCodeForOwner($this->currentUser(), $code);
 
         if (!$reservation instanceof Reservation) {
             $this->addFlash('error', sprintf('Aucune réservation en cours avec le code « %s ».', $code));
@@ -85,7 +96,7 @@ class MerchantDashboardController extends AbstractController
     }
 
     #[Route('/offre/nouvelle', name: 'offre_new', methods: ['GET', 'POST'])]
-    public function newOffre(Request $request, Notifier $notifier, ImageUploader $imageUploader): Response
+    public function newOffre(Request $request, Notifier $notifier, ImageUploader $imageUploader, #[MapQueryParameter] ?int $from = null): Response
     {
         $commerces = $this->currentUser()->getCommerces()->toArray();
         if ($commerces === []) {
@@ -106,7 +117,7 @@ class MerchantDashboardController extends AbstractController
 
         // « Republier » : pré-remplit avec une ancienne offre du commerçant, sur le même horaire au prochain jour possible.
         // Seulement si l'offre source appartient bien au commerçant connecté (le paramètre « from » vient de l'URL).
-        $source = $request->query->getInt('from') ? $this->em->find(Offre::class, $request->query->getInt('from')) : null;
+        $source = $from !== null ? $this->em->find(Offre::class, $from) : null;
         if (!$source instanceof Offre || $source->getCommerce()?->getOwner() !== $this->currentUser()) {
             $source = null;
         }
@@ -176,7 +187,7 @@ class MerchantDashboardController extends AbstractController
         $reserved = $offre->getReservedCount();
         $form = $this->createForm(OffreType::class, $offre, [
             'commerces' => $this->currentUser()->getCommerces()->toArray(),
-            'existing_images' => $this->keptImageCount($offre->getImages()->toArray(), $request),
+            'images' => array_values($offre->getImages()->toArray()),
         ]);
         $form->handleRequest($request);
 
@@ -187,7 +198,7 @@ class MerchantDashboardController extends AbstractController
                 ));
             } else {
                 $offre->setQuantityAvailable($offre->getQuantityTotal() - $reserved);
-                $this->applyImageChanges($offre->getImages()->toArray(), $request, $imageUploader, $offre->removeImage(...));
+                $this->applyImageChanges($form, array_values($offre->getImages()->toArray()), $imageUploader, $offre->removeImage(...));
                 $imageUploader->addToOffre($offre, ImageUploader::uploadedFiles($form->get('photos')->getData()));
                 $this->em->flush();
                 $this->addFlash('success', 'Offre mise à jour.');
@@ -206,7 +217,9 @@ class MerchantDashboardController extends AbstractController
     #[Route('/offre/{id:offre}/retirer', name: 'offre_close', methods: ['POST'])]
     public function closeOffre(Offre $offre, Request $request): Response
     {
-        $this->assertCsrf('close'.$offre->getId(), $request);
+        if (!$this->isCsrfTokenValid('close'.$offre->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Formulaire invalide, veuillez réessayer.');
+        }
         $this->assertOwnsCommerce($offre->getCommerce());
 
         $offre->setStatus(OffreStatus::CANCELLED);
@@ -222,12 +235,12 @@ class MerchantDashboardController extends AbstractController
         $this->assertOwnsCommerce($commerce);
 
         $form = $this->createForm(CommerceType::class, $commerce, [
-            'existing_images' => $this->keptImageCount($commerce->getImages()->toArray(), $request),
+            'images' => array_values($commerce->getImages()->toArray()),
         ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->applyImageChanges($commerce->getImages()->toArray(), $request, $imageUploader, $commerce->removeImage(...));
+            $this->applyImageChanges($form, array_values($commerce->getImages()->toArray()), $imageUploader, $commerce->removeImage(...));
             $imageUploader->addToCommerce($commerce, ImageUploader::uploadedFiles($form->get('photos')->getData()));
             $commerce->setLocation($geocoder->geocode($commerce->getAddress()));
             $this->em->flush();
@@ -261,33 +274,29 @@ class MerchantDashboardController extends AbstractController
     }
 
     /**
-     * Nombre de photos conservées après les suppressions cochées : libère des places
-     * dans la limite de photos avant même la validation du formulaire.
-     *
-     * @param array<AbstractImage> $images
-     */
-    private function keptImageCount(array $images, Request $request): int
-    {
-        $deleteIds = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $request->request->all('delete_images'));
-
-        return count(array_filter($images, static fn (AbstractImage $img): bool => !in_array($img->getId(), $deleteIds, true)));
-    }
-
-    /**
-     * Applique les choix du formulaire photos : suppressions cochées (fichier + ligne)
+     * Applique les choix du formulaire photos (PhotoFields) : suppressions cochées (fichier + ligne)
      * et photo de couverture choisie, qui passe en première position.
      *
-     * @template T of AbstractImage
+     * @template TImage of AbstractImage
+     * @template TData
      *
-     * @param array<T>           $images
-     * @param callable(T): mixed $detach retire l'image de son parent (orphanRemoval supprime la ligne)
+     * @param FormInterface<TData>     $form
+     * @param list<TImage>             $images
+     * @param callable(TImage): mixed  $detach retire l'image de son parent (orphanRemoval supprime la ligne)
      */
-    private function applyImageChanges(array $images, Request $request, ImageUploader $uploader, callable $detach): void
+    private function applyImageChanges(FormInterface $form, array $images, ImageUploader $uploader, callable $detach): void
     {
-        $deleteIds = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $request->request->all('delete_images'));
+        if (!$form->has('deleteImages')) {
+            return;
+        }
+
+        $deleted = $form->get('deleteImages')->getData();
+        $deleted = \is_array($deleted) ? $deleted : [];
+        $cover = $form->get('coverImage')->getData();
+
         $kept = [];
         foreach ($images as $image) {
-            if (in_array($image->getId(), $deleteIds, true)) {
+            if (\in_array($image, $deleted, true)) {
                 $uploader->remove($image);
                 $detach($image);
             } else {
@@ -295,11 +304,20 @@ class MerchantDashboardController extends AbstractController
             }
         }
 
-        $coverId = $request->request->getInt('cover_image');
-        usort($kept, static fn ($a, $b): int => [$a->getId() !== $coverId, $a->getPosition()] <=> [$b->getId() !== $coverId, $b->getPosition()]);
+        usort($kept, static fn (AbstractImage $a, AbstractImage $b): int => [$a !== $cover, $a->getPosition()] <=> [$b !== $cover, $b->getPosition()]);
         foreach ($kept as $i => $image) {
             $image->setPosition($i);
         }
+    }
+
+    /**
+     * @return FormInterface<array{code: string}|null>
+     */
+    private function createPickupForm(): FormInterface
+    {
+        return $this->createForm(PickupCodeType::class, null, [
+            'action' => $this->generateUrl('app_merchant_pickup_validate'),
+        ]);
     }
 
     private function currentUser(): User
@@ -314,13 +332,6 @@ class MerchantDashboardController extends AbstractController
     {
         if (!$commerce instanceof Commerce || $commerce->getOwner() !== $this->currentUser()) {
             throw $this->createAccessDeniedException();
-        }
-    }
-
-    private function assertCsrf(string $id, Request $request): void
-    {
-        if (!$this->isCsrfTokenValid($id, (string) $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Formulaire invalide, veuillez réessayer.');
         }
     }
 }
