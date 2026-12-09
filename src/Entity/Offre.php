@@ -24,25 +24,25 @@ class Offre
     private ?string $description = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private ?string $original_price = null;
+    private ?string $originalPrice = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private ?string $discounted_price = null;
+    private ?string $discountedPrice = null;
 
     #[ORM\Column]
-    private ?int $quantity_total = null;
+    private ?int $quantityTotal = null;
 
     #[ORM\Column]
-    private ?int $quantity_available = null;
+    private ?int $quantityAvailable = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $pickup_start = null;
+    private ?\DateTimeImmutable $pickupStart = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $pickup_end = null;
+    private ?\DateTimeImmutable $pickupEnd = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $created_at = null;
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'offres')]
     #[ORM\JoinColumn(nullable: false)]
@@ -112,84 +112,84 @@ class Offre
 
     public function getOriginalPrice(): ?string
     {
-        return $this->original_price;
+        return $this->originalPrice;
     }
 
-    public function setOriginalPrice(string $original_price): static
+    public function setOriginalPrice(string $originalPrice): static
     {
-        $this->original_price = $original_price;
+        $this->originalPrice = $originalPrice;
 
         return $this;
     }
 
     public function getDiscountedPrice(): ?string
     {
-        return $this->discounted_price;
+        return $this->discountedPrice;
     }
 
-    public function setDiscountedPrice(string $discounted_price): static
+    public function setDiscountedPrice(string $discountedPrice): static
     {
-        $this->discounted_price = $discounted_price;
+        $this->discountedPrice = $discountedPrice;
 
         return $this;
     }
 
     public function getQuantityTotal(): ?int
     {
-        return $this->quantity_total;
+        return $this->quantityTotal;
     }
 
-    public function setQuantityTotal(int $quantity_total): static
+    public function setQuantityTotal(int $quantityTotal): static
     {
-        $this->quantity_total = $quantity_total;
+        $this->quantityTotal = $quantityTotal;
 
         return $this;
     }
 
     public function getQuantityAvailable(): ?int
     {
-        return $this->quantity_available;
+        return $this->quantityAvailable;
     }
 
-    public function setQuantityAvailable(int $quantity_available): static
+    public function setQuantityAvailable(int $quantityAvailable): static
     {
-        $this->quantity_available = $quantity_available;
+        $this->quantityAvailable = $quantityAvailable;
 
         return $this;
     }
 
     public function getPickupStart(): ?\DateTimeImmutable
     {
-        return $this->pickup_start;
+        return $this->pickupStart;
     }
 
-    public function setPickupStart(\DateTimeImmutable $pickup_start): static
+    public function setPickupStart(\DateTimeImmutable $pickupStart): static
     {
-        $this->pickup_start = $pickup_start;
+        $this->pickupStart = $pickupStart;
 
         return $this;
     }
 
     public function getPickupEnd(): ?\DateTimeImmutable
     {
-        return $this->pickup_end;
+        return $this->pickupEnd;
     }
 
-    public function setPickupEnd(\DateTimeImmutable $pickup_end): static
+    public function setPickupEnd(\DateTimeImmutable $pickupEnd): static
     {
-        $this->pickup_end = $pickup_end;
+        $this->pickupEnd = $pickupEnd;
 
         return $this;
     }
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->created_at;
+        return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $created_at): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
-        $this->created_at = $created_at;
+        $this->createdAt = $createdAt;
 
         return $this;
     }
@@ -228,14 +228,14 @@ class Offre
     public function isOnline(): bool
     {
         return in_array(OffreStatus::ACTIVE, $this->status, true)
-            && $this->pickup_end !== null
-            && $this->pickup_end > new \DateTimeImmutable();
+            && $this->pickupEnd !== null
+            && $this->pickupEnd > new \DateTimeImmutable();
     }
 
     /** Nombre de paniers déjà réservés (réservations non annulées). */
     public function getReservedCount(): int
     {
-        return ($this->quantity_total ?? 0) - ($this->quantity_available ?? 0);
+        return ($this->quantityTotal ?? 0) - ($this->quantityAvailable ?? 0);
     }
 
     /**

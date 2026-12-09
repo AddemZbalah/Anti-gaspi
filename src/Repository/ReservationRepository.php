@@ -36,8 +36,8 @@ class ReservationRepository extends ServiceEntityRepository
             ->andWhere('r.status IN (:statuses)')
             ->setParameter('owner', $owner)
             ->setParameter('statuses', self::OPEN_STATUSES)
-            ->orderBy('o.pickup_start', 'ASC')
-            ->addOrderBy('r.reserved_at', 'ASC')
+            ->orderBy('o.pickupStart', 'ASC')
+            ->addOrderBy('r.reservedAt', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -66,7 +66,7 @@ class ReservationRepository extends ServiceEntityRepository
     {
         /** @var array{saved: int|string, revenue: float|string} $row */
         $row = $this->createQueryBuilder('r')
-            ->select('COALESCE(SUM(r.quantity), 0) AS saved', 'COALESCE(SUM(o.discounted_price * r.quantity), 0) AS revenue')
+            ->select('COALESCE(SUM(r.quantity), 0) AS saved', 'COALESCE(SUM(o.discountedPrice * r.quantity), 0) AS revenue')
             ->join('r.offer', 'o')
             ->join('o.commerce', 'c')
             ->andWhere('c.owner = :owner')

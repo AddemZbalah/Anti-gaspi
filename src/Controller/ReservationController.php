@@ -24,7 +24,7 @@ class ReservationController extends AbstractController
         return $this->render('reservation/index.html.twig', [
             'reservations' => $reservationRepository->findBy(
                 ['user' => $this->getUser()],
-                ['reserved_at' => 'DESC'],
+                ['reservedAt' => 'DESC'],
             ),
         ]);
     }
@@ -57,8 +57,8 @@ class ReservationController extends AbstractController
         // La condition sur la fin du créneau est revérifiée en base, au moment même de la mise à jour.
         $updated = $em->createQuery(
             'UPDATE App\Entity\Offre o
-             SET o.quantity_available = o.quantity_available - 1
-             WHERE o.id = :id AND o.quantity_available >= 1 AND o.pickup_end > :now'
+             SET o.quantityAvailable = o.quantityAvailable - 1
+             WHERE o.id = :id AND o.quantityAvailable >= 1 AND o.pickupEnd > :now'
         )
             ->setParameter('id', $offre->getId())
             ->setParameter('now', new \DateTimeImmutable())

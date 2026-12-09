@@ -20,7 +20,7 @@ class NotificationController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
-        $notifications = $notificationRepository->findBy(['user' => $user], ['created_at' => 'DESC'], 50);
+        $notifications = $notificationRepository->findBy(['user' => $user], ['createdAt' => 'DESC'], 50);
         $unreadIds = [];
         foreach ($notifications as $notification) {
             if (!$notification->isRead()) {
