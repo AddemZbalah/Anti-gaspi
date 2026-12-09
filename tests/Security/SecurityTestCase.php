@@ -92,7 +92,7 @@ abstract class SecurityTestCase extends WebTestCase
     {
         $reservation = (new Reservation())
             ->setUser($user)
-            ->setOffer($offre)
+            ->setOffre($offre)
             ->setQuantity(1)
             ->setStatus(ReservationStatus::Confirmed)
             ->setPickupCode(strtoupper(bin2hex(random_bytes(3))));

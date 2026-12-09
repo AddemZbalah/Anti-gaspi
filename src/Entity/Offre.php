@@ -55,7 +55,7 @@ class Offre
     /**
      * @var Collection<int, Reservation>
      */
-    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'offer')]
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'offre')]
     private Collection $reservations;
 
     /**
@@ -250,7 +250,7 @@ class Offre
     {
         if (!$this->reservations->contains($reservation)) {
             $this->reservations->add($reservation);
-            $reservation->setOffer($this);
+            $reservation->setOffre($this);
         }
 
         return $this;
@@ -260,8 +260,8 @@ class Offre
     {
         if ($this->reservations->removeElement($reservation)) {
             // set the owning side to null (unless already changed)
-            if ($reservation->getOffer() === $this) {
-                $reservation->setOffer(null);
+            if ($reservation->getOffre() === $this) {
+                $reservation->setOffre(null);
             }
         }
 

@@ -20,8 +20,8 @@ class Reservation
     private ?User $user = null;
 
     #[ORM\ManyToOne(inversedBy: 'reservations')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Offre $offer = null;
+    #[ORM\JoinColumn(name: 'offer_id', nullable: false)]
+    private ?Offre $offre = null;
 
     #[ORM\Column(options: ['default' => 1])]
     private ?int $quantity = 1;
@@ -59,14 +59,14 @@ class Reservation
     }
 
     /** Relation obligatoire (NOT NULL en base) : toujours renseignée une fois la réservation créée. */
-    public function getOffer(): Offre
+    public function getOffre(): Offre
     {
-        return $this->offer ?? throw new \LogicException('Réservation sans offre.');
+        return $this->offre ?? throw new \LogicException('Réservation sans offre.');
     }
 
-    public function setOffer(?Offre $offer): static
+    public function setOffre(?Offre $offre): static
     {
-        $this->offer = $offer;
+        $this->offre = $offre;
 
         return $this;
     }

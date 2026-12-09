@@ -74,7 +74,7 @@ final class ReservationSecurityTest extends SecurityTestCase
         /** @var Offre $offre */
         $offre = $this->reload($offre);
         self::assertSame(5, $offre->getQuantityAvailable(), 'Le stock d’une offre hors ligne ne doit pas bouger.');
-        self::assertCount(0, $this->em()->getRepository(Reservation::class)->findBy(['offer' => $offre]));
+        self::assertCount(0, $this->em()->getRepository(Reservation::class)->findBy(['offre' => $offre]));
     }
 
     public function testMerchantCannotReserveHisOwnOffer(): void

@@ -34,7 +34,7 @@ class Notifier
 
     public function reservationConfirmed(Reservation $reservation): void
     {
-        $offre = $reservation->getOffer();
+        $offre = $reservation->getOffre();
         $start = $offre->getPickupStart();
         $end = $offre->getPickupEnd();
         if ($start === null || $end === null) {

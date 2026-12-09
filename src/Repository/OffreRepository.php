@@ -19,7 +19,7 @@ class OffreRepository extends ServiceEntityRepository
     /**
      * @return Offre[]
      */
-    public function findActiveOffers(int $limit = 50): array
+    public function findActiveOffres(int $limit = 50): array
     {
         return $this->createQueryBuilder('offre')
             ->andWhere('offre.status LIKE :status')

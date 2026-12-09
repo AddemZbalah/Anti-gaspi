@@ -72,7 +72,7 @@ class ReservationController extends AbstractController
 
         $reservation = (new Reservation())
             ->setUser($user)
-            ->setOffer($offre)
+            ->setOffre($offre)
             ->setQuantity(1)
             ->setStatus(ReservationStatus::Confirmed)
             ->setPickupCode(strtoupper(bin2hex(random_bytes(3))));
@@ -99,7 +99,7 @@ class ReservationController extends AbstractController
 
         if (in_array($reservation->getStatus(), [ReservationStatus::Pending, ReservationStatus::Confirmed], true)) {
             $reservation->setStatus(ReservationStatus::Cancelled);
-            $offre = $reservation->getOffer();
+            $offre = $reservation->getOffre();
             $offre->setQuantityAvailable($offre->getQuantityAvailable() + $reservation->getQuantity());
             $em->flush();
             $this->addFlash('success', 'Réservation annulée.');

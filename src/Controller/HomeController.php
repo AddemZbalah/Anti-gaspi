@@ -15,7 +15,7 @@ class HomeController extends AbstractController
     #[Route('/', name: 'app_home', methods: ['GET'])]
     public function index(OffreRepository $offreRepository, PreferenceRepository $preferenceRepository): Response
     {
-        $offres = $offreRepository->findActiveOffers(24);
+        $offres = $offreRepository->findActiveOffres(24);
         $user = $this->getUser();
         $userPrefIds = $user instanceof User ? $user->getPreferenceIds() : [];
 

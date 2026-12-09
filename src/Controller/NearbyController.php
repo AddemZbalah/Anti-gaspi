@@ -58,10 +58,10 @@ class NearbyController extends AbstractController
 
         $results = [];
         foreach ($commerceRepository->findNear($lat, $lng, $radius * 1000) as ['commerce' => $commerce, 'distance' => $distance]) {
-            $offers = $commerce->getOffres()->filter(
+            $offres = $commerce->getOffres()->filter(
                 static fn (Offre $o) => $o->isOnline() && $o->getQuantityAvailable() > 0
             );
-            $firstOffer = $offers->first() ?: null;
+            $firstOffre = $offres->first() ?: null;
             $location = $commerce->getLocation();
             if ($location === null) {
                 continue; // findNear() ne renvoie que des commerces géolocalisés
@@ -77,8 +77,8 @@ class NearbyController extends AbstractController
                 'distance' => (int) round($distance),
                 'rating' => $commerce->getAverageRating(),
                 'image' => ($cover = $commerce->getCoverImage()) ? $assets->getUrl($cover->getPath()) : null,
-                'offersCount' => $offers->count(),
-                'offerUrl' => $firstOffer ? $this->generateUrl('app_offre_show', ['id' => $firstOffer->getId()]) : null,
+                'offresCount' => $offres->count(),
+                'offreUrl' => $firstOffre ? $this->generateUrl('app_offre_show', ['id' => $firstOffre->getId()]) : null,
             ];
         }
 
