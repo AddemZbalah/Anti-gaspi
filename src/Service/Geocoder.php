@@ -24,8 +24,20 @@ final class Geocoder
             return null; // API indisponible : le commerce est enregistré sans point
         }
 
-        $coords = $data['features'][0]['geometry']['coordinates'] ?? null;
+        // Réponse d'un service externe : on vérifie sa forme avant de l'utiliser.
+        $features = $data['features'] ?? null;
+        $geometry = is_array($features) && is_array($features[0] ?? null) ? ($features[0]['geometry'] ?? null) : null;
+        $coords = is_array($geometry) ? ($geometry['coordinates'] ?? null) : null;
 
-        return $coords ? new Point((float) $coords[0], (float) $coords[1]) : null;
+        if (!is_array($coords) || !is_numeric($coords[0] ?? null) || !is_numeric($coords[1] ?? null)) {
+            return null;
+        }
+
+        [$longitude, $latitude] = [(float) $coords[0], (float) $coords[1]];
+        if (abs($latitude) > 90 || abs($longitude) > 180) {
+            return null;
+        }
+
+        return new Point($longitude, $latitude);
     }
 }

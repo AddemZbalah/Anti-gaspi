@@ -31,6 +31,7 @@ class CommerceRepository extends ServiceEntityRepository
                 ORDER BY distance ASC
                 LIMIT '.max(1, $limit);
 
+        /** @var list<array{id: int|string, distance: float|string}> $rows */
         $rows = $this->getEntityManager()->getConnection()
             ->executeQuery($sql, [
                 // WKT : longitude d'abord, puis latitude.
@@ -45,7 +46,7 @@ class CommerceRepository extends ServiceEntityRepository
 
         $commerces = [];
         foreach ($this->findBy(['id' => array_column($rows, 'id')]) as $commerce) {
-            $commerces[$commerce->getId()] = $commerce;
+            $commerces[(int) $commerce->getId()] = $commerce;
         }
 
         // On garde l'ordre par distance renvoyé par MySQL.

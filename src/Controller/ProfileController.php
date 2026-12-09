@@ -54,6 +54,13 @@ class ProfileController extends AbstractController
                 }
             }
 
+            // Changer l'e-mail ou le mot de passe exige le mot de passe actuel :
+            // une session volée ou un poste resté connecté ne suffit pas pour prendre le contrôle du compte.
+            $changesCredentials = $mail !== $user->getMail() || $password !== '' || $passwordConfirmation !== '';
+            if ($changesCredentials && !$passwordHasher->isPasswordValid($user, (string) $request->request->get('current_password'))) {
+                $errors[] = 'Mot de passe actuel incorrect.';
+            }
+
             if ($password !== '' || $passwordConfirmation !== '') {
                 if (strlen($password) < 8) {
                     $errors[] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
@@ -96,7 +103,7 @@ class ProfileController extends AbstractController
             throw $this->createAccessDeniedException('Le formulaire a expiré. Veuillez recommencer.');
         }
 
-        $selectedIds = array_map('intval', $request->request->all('preferences'));
+        $selectedIds = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $request->request->all('preferences'));
 
         foreach ($preferenceRepository->findAll() as $preference) {
             in_array($preference->getId(), $selectedIds, true)

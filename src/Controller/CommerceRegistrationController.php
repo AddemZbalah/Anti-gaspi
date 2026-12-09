@@ -88,11 +88,10 @@ class CommerceRegistrationController extends AbstractController
 
                 $roles = $user->getRoles();
                 if (!in_array('ROLE_MERCHANT', $roles, true)) {
-                    $roles[] = 'ROLE_MERCHANT';
-                    $user->setRoles($roles);
+                    $user->setRoles(array_values([...$roles, 'ROLE_MERCHANT']));
                 }
 
-                $imageUploader->addToCommerce($commerce, $form->get('photos')->getData() ?? []);
+                $imageUploader->addToCommerce($commerce, ImageUploader::uploadedFiles($form->get('photos')->getData()));
                 $commerce->setLocation($geocoder->geocode($commerce->getAddress()));
 
                 $entityManager->persist($user);

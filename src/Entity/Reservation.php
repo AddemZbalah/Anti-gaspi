@@ -45,9 +45,10 @@ class Reservation
         return $this->id;
     }
 
-    public function getUser(): ?User
+    /** Relation obligatoire (NOT NULL en base) : toujours renseignée une fois la réservation créée. */
+    public function getUser(): User
     {
-        return $this->user;
+        return $this->user ?? throw new \LogicException('Réservation sans utilisateur.');
     }
 
     public function setUser(?User $user): static
@@ -57,9 +58,10 @@ class Reservation
         return $this;
     }
 
-    public function getOffer(): ?Offre
+    /** Relation obligatoire (NOT NULL en base) : toujours renseignée une fois la réservation créée. */
+    public function getOffer(): Offre
     {
-        return $this->offer;
+        return $this->offer ?? throw new \LogicException('Réservation sans offre.');
     }
 
     public function setOffer(?Offre $offer): static
@@ -95,7 +97,7 @@ class Reservation
 
     public function getStatus(): ReservationStatus
     {
-    return $this->status;
+        return $this->status ?? ReservationStatus::Pending;
     }
 
     public function setStatus(ReservationStatus $status): static

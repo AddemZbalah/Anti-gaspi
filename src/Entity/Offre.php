@@ -48,6 +48,7 @@ class Offre
     #[ORM\JoinColumn(nullable: false)]
     private ?Commerce $commerce = null;
 
+    /** @var list<OffreStatus> */
     #[ORM\Column(type: Types::SIMPLE_ARRAY, enumType: OffreStatus::class)]
     private array $status = [];
 
@@ -206,13 +207,16 @@ class Offre
     }
 
     /**
-     * @return OffreStatus[]
+     * @return list<OffreStatus>
      */
     public function getStatus(): array
     {
         return $this->status;
     }
 
+    /**
+     * @param list<OffreStatus> $status
+     */
     public function setStatus(array $status): static
     {
         $this->status = $status;

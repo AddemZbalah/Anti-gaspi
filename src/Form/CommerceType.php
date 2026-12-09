@@ -10,11 +10,15 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @extends AbstractType<\App\Entity\Commerce>
+ */
 class CommerceType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $remaining = max(0, ImageUploader::MAX_IMAGES - $options['existing_images']);
+        $existing = $options['existing_images'];
+        $remaining = max(0, ImageUploader::MAX_IMAGES - (is_int($existing) ? $existing : 0));
 
         $builder
             ->add('name', null, [

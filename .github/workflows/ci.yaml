@@ -49,6 +49,12 @@ jobs:
           docker compose exec -T php bin/console lint:twig templates
           docker compose exec -T php bin/console lint:yaml config --parse-tags
           docker compose exec -T php bin/console lint:container
+      - name: PHPStan (level max)
+        run: |
+          docker compose exec -T php bin/console cache:warmup
+          docker compose exec -T php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Composer audit
+        run: docker compose exec -T php composer audit
       # Uncomment when the homepage is configured, or change the path to check
       # - name: Check HTTPS reachability
       #   run: curl -v --insecure --fail-with-body https://localhost

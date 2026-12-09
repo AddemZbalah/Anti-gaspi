@@ -27,6 +27,16 @@ class ImageUploader
     }
 
     /**
+     * Données du champ « photos » d'un formulaire : on ne garde que de vrais fichiers envoyés.
+     *
+     * @return list<UploadedFile>
+     */
+    public static function uploadedFiles(mixed $data): array
+    {
+        return is_array($data) ? array_values(array_filter($data, static fn (mixed $f) => $f instanceof UploadedFile)) : [];
+    }
+
+    /**
      * @param UploadedFile[] $files
      */
     public function addToCommerce(Commerce $commerce, array $files): int
@@ -72,19 +82,20 @@ class ImageUploader
     public function copyOffreImages(Offre $source, Offre $target): void
     {
         foreach ($source->getImages() as $image) {
-            $from = $this->path(OffreImage::UPLOAD_DIR, $image->getFilename());
+            $from = $this->path(OffreImage::UPLOAD_DIR, (string) $image->getFilename());
             if (!is_file($from)) {
                 continue;
             }
             $filename = bin2hex(random_bytes(16)).'.jpg';
             copy($from, $this->path(OffreImage::UPLOAD_DIR, $filename));
-            $target->addImage((new OffreImage())->setFilename($filename)->setPosition($image->getPosition()));
+            $target->addImage((new OffreImage())->setFilename($filename)->setPosition((int) $image->getPosition()));
         }
     }
 
     public function remove(CommerceImage|OffreImage $image): void
     {
-        $path = $this->path($image::UPLOAD_DIR, $image->getFilename());
+        $dir = $image instanceof CommerceImage ? CommerceImage::UPLOAD_DIR : OffreImage::UPLOAD_DIR;
+        $path = $this->path($dir, (string) $image->getFilename());
         if (is_file($path)) {
             unlink($path);
         }
@@ -100,10 +111,11 @@ class ImageUploader
         $source = $this->applyExifOrientation($source, $file->getPathname());
         [$w, $h] = [imagesx($source), imagesy($source)];
         $ratio = min(1, self::MAX_SIDE / max($w, $h));
-        [$nw, $nh] = [(int) round($w * $ratio), (int) round($h * $ratio)];
+        [$nw, $nh] = [max(1, (int) round($w * $ratio)), max(1, (int) round($h * $ratio))];
 
         $target = imagecreatetruecolor($nw, $nh);
-        imagefill($target, 0, 0, imagecolorallocate($target, 255, 255, 255)); // fond blanc pour les PNG transparents
+        $white = imagecolorallocate($target, 255, 255, 255);
+        imagefill($target, 0, 0, $white === false ? 0 : $white); // fond blanc pour les PNG transparents
         imagecopyresampled($target, $source, 0, 0, 0, 0, $nw, $nh, $w, $h);
 
         $filename = bin2hex(random_bytes(16)).'.jpg';
@@ -115,14 +127,17 @@ class ImageUploader
     /** Les photos de téléphone sont souvent stockées « couchées » avec une indication EXIF de rotation. */
     private function applyExifOrientation(\GdImage $image, string $path): \GdImage
     {
-        $orientation = function_exists('exif_read_data') ? (@exif_read_data($path)['Orientation'] ?? 1) : 1;
+        $exif = function_exists('exif_read_data') ? @exif_read_data($path) : false;
+        $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
 
-        return match ((int) $orientation) {
+        $rotated = match (is_numeric($orientation) ? (int) $orientation : 1) {
             3 => imagerotate($image, 180, 0),
             6 => imagerotate($image, -90, 0),
             8 => imagerotate($image, 90, 0),
             default => $image,
         };
+
+        return $rotated === false ? $image : $rotated;
     }
 
     private function path(string $dir, string $filename): string

@@ -82,6 +82,14 @@
                     <input type="password" id="password_confirmation" name="password_confirmation" minlength="8" autocomplete="new-password">
                 </div>
 
+                <hr class="form-divider">
+
+                <div class="field">
+                    <label for="current_password">Mot de passe actuel</label>
+                    <input type="password" id="current_password" name="current_password" autocomplete="current-password" aria-describedby="current-password-help" required>
+                    <span class="help" id="current-password-help">Obligatoire pour confirmer un changement d’e-mail ou de mot de passe.</span>
+                </div>
+
                 <div><button class="btn btn--primary" type="submit">Enregistrer les modifications</button></div>
             </form>
         </section>

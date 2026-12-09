@@ -175,8 +175,12 @@
             <span class="chip chip--accent">Vous économisez {{ ui.price(offre.originalPrice - offre.discountedPrice) }}</span>
             <p class="booking__slot">{{ ui.icon('clock', 16) }} {{ ui.pickup_day(offre.pickupStart) }}, {{ offre.pickupStart|date('H:i') }} – {{ offre.pickupEnd|date('H:i') }}</p>
 
-            {% if soldOut %}
+            {% if not offre.online %}
+                <button class="btn btn--lg btn--block" type="button" disabled>Offre terminée</button>
+            {% elseif soldOut %}
                 <button class="btn btn--lg btn--block" type="button" disabled>Épuisé</button>
+            {% elseif app.user and commerce.owner.id == app.user.id %}
+                <button class="btn btn--lg btn--block" type="button" disabled>C’est votre panier</button>
             {% elseif app.user %}
                 <form method="post" action="{{ path('app_reservation_create', { id: offre.id }) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('reserve' ~ offre.id) }}">

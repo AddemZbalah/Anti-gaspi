@@ -224,9 +224,6 @@ class Commerce
         return $this;
     }
 
-    /**
-     * @return Collection<int, Review>
-     */
     public function getAverageRating(): ?float
     {
         if ($this->reviews->isEmpty()) {
@@ -241,6 +238,9 @@ class Commerce
         return round($sum / $this->reviews->count(), 1);
     }
 
+    /**
+     * @return Collection<int, Review>
+     */
     public function getReviews(): Collection
     {
         return $this->reviews;

@@ -39,12 +39,30 @@ class ReservationController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
+        // L'id vient de l'URL : on n'accepte que les offres réellement en ligne (ni retirées, ni terminées)…
+        if (!$offre->isOnline()) {
+            $this->addFlash('error', 'Cette offre n’est plus disponible.');
+
+            return $this->redirectToRoute('app_offre_show', ['id' => $offre->getId()]);
+        }
+
+        // … et un commerçant ne réserve pas ses propres paniers.
+        if ($offre->getCommerce()?->getOwner() === $user) {
+            $this->addFlash('error', 'Vous ne pouvez pas réserver un panier de votre propre commerce.');
+
+            return $this->redirectToRoute('app_offre_show', ['id' => $offre->getId()]);
+        }
+
         // Décrément atomique : évite de réserver plus que le stock si deux clients cliquent en même temps.
+        // La condition sur la fin du créneau est revérifiée en base, au moment même de la mise à jour.
         $updated = $em->createQuery(
             'UPDATE App\Entity\Offre o
              SET o.quantity_available = o.quantity_available - 1
-             WHERE o.id = :id AND o.quantity_available >= 1'
-        )->setParameter('id', $offre->getId())->execute();
+             WHERE o.id = :id AND o.quantity_available >= 1 AND o.pickup_end > :now'
+        )
+            ->setParameter('id', $offre->getId())
+            ->setParameter('now', new \DateTimeImmutable())
+            ->execute();
 
         if ($updated === 0) {
             $this->addFlash('error', 'Cette offre n’est plus disponible.');
