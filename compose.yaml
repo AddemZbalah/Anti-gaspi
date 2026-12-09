@@ -6,6 +6,11 @@ services:
       GOMAXPROCS: 4
       SERVER_NAME: ${SERVER_NAME:-localhost}, php:80
       DEFAULT_URI: https://${SERVER_NAME:-localhost}:${HTTPS_PORT:-443}
+      # Mêmes variables et valeurs par défaut que le service database : DATABASE_URL (.env)
+      # est construit avec elles, un clone neuf se connecte donc sans .env.local.
+      MYSQL_USER: ${MYSQL_USER:-app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-!ChangeMe!}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-app}
     volumes:
       - caddy_data:/data
       - caddy_config:/config
