@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\AbstractImage;
 use App\Entity\Commerce;
 use App\Entity\CommerceImage;
 use App\Entity\Offre;
@@ -92,10 +93,9 @@ class ImageUploader
         }
     }
 
-    public function remove(CommerceImage|OffreImage $image): void
+    public function remove(AbstractImage $image): void
     {
-        $dir = $image instanceof CommerceImage ? CommerceImage::UPLOAD_DIR : OffreImage::UPLOAD_DIR;
-        $path = $this->path($dir, (string) $image->getFilename());
+        $path = $this->path($image->getUploadDir(), (string) $image->getFilename());
         if (is_file($path)) {
             unlink($path);
         }

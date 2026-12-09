@@ -2,10 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\AbstractImage;
 use App\Entity\Commerce;
-use App\Entity\CommerceImage;
 use App\Entity\Offre;
-use App\Entity\OffreImage;
 use App\Entity\Reservation;
 use App\Entity\User;
 use App\Enum\OffreStatus;
@@ -264,7 +263,7 @@ class MerchantDashboardController extends AbstractController
      * Nombre de photos conservées après les suppressions cochées : libère des places
      * dans la limite de photos avant même la validation du formulaire.
      *
-     * @param array<CommerceImage|OffreImage> $images
+     * @param array<AbstractImage> $images
      */
     private function keptImageCount(array $images, Request $request): int
     {
@@ -277,7 +276,7 @@ class MerchantDashboardController extends AbstractController
      * Applique les choix du formulaire photos : suppressions cochées (fichier + ligne)
      * et photo de couverture choisie, qui passe en première position.
      *
-     * @template T of CommerceImage|OffreImage
+     * @template T of AbstractImage
      *
      * @param array<T>           $images
      * @param callable(T): mixed $detach retire l'image de son parent (orphanRemoval supprime la ligne)
