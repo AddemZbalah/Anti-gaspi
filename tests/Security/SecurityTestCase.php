@@ -113,11 +113,11 @@ abstract class SecurityTestCase extends WebTestCase
         return $this->em()->find($entity::class, $entity->getId()) ?? throw new \LogicException('Entité introuvable.');
     }
 
-    /** Récupère la valeur d'un jeton CSRF affiché dans une page (champ caché `_token` d'un formulaire). */
+    /** Récupère la valeur d'un jeton CSRF affiché dans une page (champ caché `_token` ou `<form>[_token]`). */
     protected function csrfTokenFrom(string $url, string $formAction): string
     {
         $crawler = $this->client->request('GET', $url);
-        $input = $crawler->filter(sprintf('form[action="%s"] input[name="_token"]', $formAction));
+        $input = $crawler->filter(sprintf('form[action="%s"] input[name$="_token"], form[action="%s"] input[name$="[_token]"]', $formAction, $formAction));
         self::assertGreaterThan(0, $input->count(), sprintf('Aucun jeton CSRF trouvé pour %s sur %s.', $formAction, $url));
 
         return (string) $input->attr('value');

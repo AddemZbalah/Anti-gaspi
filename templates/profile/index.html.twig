@@ -32,18 +32,17 @@
         <section class="card" id="preferences" aria-labelledby="pref-title">
             <h2 id="pref-title">Mes préférences alimentaires</h2>
             <p class="help" style="margin: 6px 0 16px;">Les paniers compatibles avec toutes vos préférences sont mis en avant sur l’accueil.</p>
-            <form method="post" action="{{ path('app_profile_preferences') }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('preferences') }}">
+            {{ form_start(preferencesForm) }}
                 <div class="choice-chips">
-                    {% for p in preferences %}
+                    {% for choice in preferencesForm.preferences %}
                         <label class="choice-chip">
-                            <input type="checkbox" name="preferences[]" value="{{ p.id }}" {% if p in user.preferences %}checked{% endif %}>
-                            <span>{{ ui.icon('check', 16) }} {{ p.name|capitalize }}</span>
+                            {{ form_widget(choice) }}
+                            <span>{{ ui.icon('check', 16) }} {{ choice.vars.label }}</span>
                         </label>
                     {% endfor %}
                 </div>
                 <button class="btn btn--soft" type="submit" style="margin-top: 18px;">Enregistrer mes préférences</button>
-            </form>
+            {{ form_end(preferencesForm) }}
         </section>
 
         <section class="card">

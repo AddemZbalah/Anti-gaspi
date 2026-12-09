@@ -50,8 +50,7 @@
                 {% endif %}
 
                 {{ include('_photo_dropzone.html.twig', {
-                    field: form.photos,
-                    images: isNew ? [] : offre.images,
+                    form: form,
                     help: 'Montrez le type de produits du panier. La première photo sert de couverture. Sans photo, celles du commerce sont utilisées.',
                 }) }}
 

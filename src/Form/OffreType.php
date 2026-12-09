@@ -5,10 +5,9 @@ namespace App\Form;
 use Doctrine\ORM\QueryBuilder;
 use App\Entity\Commerce;
 use App\Entity\Offre;
+use App\Entity\OffreImage;
 use App\Entity\Preference;
-use App\Service\ImageUploader;
 use Doctrine\ORM\EntityRepository;
-use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -30,8 +29,6 @@ class OffreType extends AbstractType
     {
         /** @var Commerce[] $commerces */
         $commerces = $options['commerces'];
-        $existing = $options['existing_images'];
-        $remaining = max(0, ImageUploader::MAX_IMAGES - (is_int($existing) ? $existing : 0));
 
         if (count($commerces) > 1) {
             $builder->add('commerce', EntityType::class, [
@@ -84,25 +81,6 @@ class OffreType extends AbstractType
                 'label' => 'Régimes compatibles',
                 'help' => 'Cochez uniquement ce qui est garanti pour tout le panier.',
             ])
-            // Non mappé : les fichiers sont traités par ImageUploader dans le contrôleur.
-            ->add('photos', FileType::class, [
-                'label' => 'Photos des produits',
-                'mapped' => false,
-                'required' => false,
-                'multiple' => true,
-                'attr' => ['accept' => 'image/jpeg,image/png,image/webp', 'data-max' => $remaining],
-                'constraints' => [
-                    new Assert\Count(max: $remaining, maxMessage: 'Vous pouvez ajouter {{ limit }} photo(s) au maximum.'),
-                    new Assert\All([
-                        new Assert\Image(
-                            maxSize: '8M',
-                            mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-                            maxSizeMessage: 'Chaque photo doit faire moins de {{ limit }} {{ suffix }}.',
-                            mimeTypesMessage: 'Formats acceptés : JPG, PNG ou WebP.',
-                        ),
-                    ]),
-                ],
-            ])
             ->add('pickupStart', DateTimeType::class, [
                 'label' => 'Début du retrait',
                 'widget' => 'single_text',
@@ -116,6 +94,11 @@ class OffreType extends AbstractType
                 'constraints' => [new Assert\NotBlank()],
             ])
         ;
+
+        /** @var list<OffreImage> $images */
+        $images = $options['images'];
+        $locked = $options['existing_images'];
+        PhotoFields::add($builder, 'Photos des produits', $images, \is_int($locked) ? $locked : 0);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -123,11 +106,15 @@ class OffreType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Offre::class,
             'commerces' => [],
+            // Photos reprises d'une offre (« Republier ») : comptent dans la limite, non modifiables ici.
             'existing_images' => 0,
+            // Photos déjà enregistrées (modification) : suppression et couverture dans le formulaire.
+            'images' => [],
             'constraints' => [new Assert\Callback($this->validateOffre(...))],
         ]);
         $resolver->setAllowedTypes('commerces', 'array');
         $resolver->setAllowedTypes('existing_images', 'int');
+        $resolver->setAllowedTypes('images', OffreImage::class.'[]');
     }
 
     public function validateOffre(Offre $offre, ExecutionContextInterface $context): void

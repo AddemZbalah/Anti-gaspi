@@ -21,7 +21,7 @@
             {{ form_row(form.phone) }}
 
             <hr class="form-divider">
-            {{ include('_photo_dropzone.html.twig', { field: form.photos, images: commerce.images }) }}
+            {{ include('_photo_dropzone.html.twig', { form: form }) }}
 
             <div class="form-actions">
                 <a class="btn btn--ghost" href="{{ path('app_merchant_dashboard') }}">Annuler</a>

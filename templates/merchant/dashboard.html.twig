@@ -126,14 +126,10 @@
             <aside class="card validate" aria-labelledby="validate-title">
                 <h2 id="validate-title">Valider un retrait</h2>
                 <p class="muted">Saisissez le code présenté par le client.</p>
-                <form method="post" action="{{ path('app_merchant_pickup_validate') }}" class="form">
-                    <input type="hidden" name="_token" value="{{ csrf_token('pickup_validate') }}">
-                    <div class="field">
-                        <label for="code">Code de retrait</label>
-                        <input class="code-input" id="code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="A1B2C3" required>
-                    </div>
+                {{ form_start(pickupForm, { attr: { class: 'form' } }) }}
+                    {{ form_row(pickupForm.code) }}
                     <button class="btn btn--primary btn--block" type="submit">{{ ui.icon('check', 18) }} Valider</button>
-                </form>
+                {{ form_end(pickupForm) }}
             </aside>
         </div>
 

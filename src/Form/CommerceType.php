@@ -3,12 +3,10 @@
 namespace App\Form;
 
 use App\Entity\Commerce;
-use App\Service\ImageUploader;
+use App\Entity\CommerceImage;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * @extends AbstractType<Commerce>
@@ -17,9 +15,6 @@ class CommerceType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $existing = $options['existing_images'];
-        $remaining = max(0, ImageUploader::MAX_IMAGES - (is_int($existing) ? $existing : 0));
-
         $builder
             ->add('name', null, [
                 'label' => 'Nom du commerce',
@@ -42,35 +37,20 @@ class CommerceType extends AbstractType
                 'label' => 'Téléphone',
                 'required' => false,
                 'attr' => ['placeholder' => '01 23 45 67 89', 'autocomplete' => 'tel'],
-            ])
-            // Non mappé : les fichiers sont traités par ImageUploader dans le contrôleur.
-            ->add('photos', FileType::class, [
-                'label' => 'Photos',
-                'mapped' => false,
-                'required' => false,
-                'multiple' => true,
-                'attr' => ['accept' => 'image/jpeg,image/png,image/webp', 'data-max' => $remaining],
-                'constraints' => [
-                    new Assert\Count(max: $remaining, maxMessage: 'Vous pouvez ajouter {{ limit }} photo(s) au maximum.'),
-                    new Assert\All([
-                        new Assert\Image(
-                            maxSize: '8M',
-                            mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-                            maxSizeMessage: 'Chaque photo doit faire moins de {{ limit }} {{ suffix }}.',
-                            mimeTypesMessage: 'Formats acceptés : JPG, PNG ou WebP.',
-                        ),
-                    ]),
-                ],
-            ])
-        ;
+            ]);
+
+        /** @var list<CommerceImage> $images */
+        $images = $options['images'];
+        PhotoFields::add($builder, 'Photos', $images);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Commerce::class,
-            'existing_images' => 0,
+            // Photos déjà enregistrées (modification) : suppression et couverture dans le formulaire.
+            'images' => [],
         ]);
-        $resolver->setAllowedTypes('existing_images', 'int');
+        $resolver->setAllowedTypes('images', CommerceImage::class.'[]');
     }
 }

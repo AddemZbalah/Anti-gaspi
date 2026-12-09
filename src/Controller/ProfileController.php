@@ -3,10 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Form\PreferencesType;
 use App\Form\ProfileFormType;
-use App\Repository\PreferenceRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -21,7 +22,6 @@ class ProfileController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
-        PreferenceRepository $preferenceRepository,
     ): Response {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -52,33 +52,41 @@ class ProfileController extends AbstractController
         return $this->render('profile/index.html.twig', [
             'user' => $user,
             'form' => $form,
-            'preferences' => $preferenceRepository->findBy([], ['name' => 'ASC']),
+            'preferencesForm' => $this->createPreferencesForm($user),
         ]);
     }
 
     #[Route('/profil/preferences', name: 'app_profile_preferences', methods: ['POST'])]
-    public function preferences(Request $request, PreferenceRepository $preferenceRepository, EntityManagerInterface $entityManager): Response
+    public function preferences(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
-        if (!$this->isCsrfTokenValid('preferences', (string) $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Le formulaire a expiré. Veuillez recommencer.');
-        }
+        $form = $this->createPreferencesForm($user);
+        $form->handleRequest($request);
 
-        $selectedIds = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $request->request->all('preferences'));
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $entityManager->refresh($user);
+            $this->addFlash('error', 'Le formulaire a expiré. Veuillez recommencer.');
 
-        foreach ($preferenceRepository->findAll() as $preference) {
-            in_array($preference->getId(), $selectedIds, true)
-                ? $user->addPreference($preference)
-                : $user->removePreference($preference);
+            return $this->redirectToRoute('app_profile');
         }
 
         $entityManager->flush();
         $this->addFlash('success', 'Vos préférences ont été enregistrées. Les offres compatibles sont mises en avant sur l’accueil.');
 
         return $this->redirectToRoute('app_profile');
+    }
+
+    /**
+     * @return FormInterface<User>
+     */
+    private function createPreferencesForm(User $user): FormInterface
+    {
+        return $this->createForm(PreferencesType::class, $user, [
+            'action' => $this->generateUrl('app_profile_preferences'),
+        ]);
     }
 }

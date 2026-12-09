@@ -9,8 +9,8 @@ use App\Service\Geocoder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 
 /** Carte « Autour de moi » : commerces proches d'une position ou d'une adresse. */
@@ -34,14 +34,20 @@ class NearbyController extends AbstractController
      * Paramètres : soit `lat` + `lng` (géolocalisation du navigateur), soit `q` (adresse saisie), et `radius` en km.
      */
     #[Route('/autour-de-moi/commerces', name: 'app_nearby_data', methods: ['GET'])]
-    public function data(Request $request, CommerceRepository $commerceRepository, Geocoder $geocoder, Packages $assets): JsonResponse
-    {
-        $radius = $request->query->getInt('radius', self::DEFAULT_RADIUS_KM);
+    public function data(
+        CommerceRepository $commerceRepository,
+        Geocoder $geocoder,
+        Packages $assets,
+        #[MapQueryParameter(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] int $radius = self::DEFAULT_RADIUS_KM,
+        #[MapQueryParameter] string $q = '',
+        #[MapQueryParameter(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] ?float $lat = null,
+        #[MapQueryParameter(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] ?float $lng = null,
+    ): JsonResponse {
         if (!in_array($radius, self::RADII_KM, true)) {
             $radius = self::DEFAULT_RADIUS_KM;
         }
 
-        $query = trim((string) $request->query->get('q', ''));
+        $query = trim($q);
         if ($query !== '') {
             $point = $geocoder->geocode($query);
             if (!$point instanceof Point) {
@@ -50,9 +56,7 @@ class NearbyController extends AbstractController
             $lat = $point->latitude;
             $lng = $point->longitude;
         } else {
-            $lat = filter_var($request->query->get('lat'), FILTER_VALIDATE_FLOAT);
-            $lng = filter_var($request->query->get('lng'), FILTER_VALIDATE_FLOAT);
-            if ($lat === false || $lng === false || abs($lat) > 90 || abs($lng) > 180) {
+            if ($lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) {
                 return $this->json(['error' => 'Position invalide.'], Response::HTTP_BAD_REQUEST);
             }
         }

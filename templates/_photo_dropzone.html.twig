@@ -1,10 +1,12 @@
 {#
     Zone de dépôt de photos (glisser-déposer + clic).
-    Paramètres : field (le champ form.photos), images (photos déjà enregistrées, optionnel), help (texte d'aide, optionnel)
+    Paramètre : form (formulaire contenant les champs de PhotoFields : photos, et en modification deleteImages / coverImage),
+    help (texte d'aide, optionnel).
     Sans JavaScript, le champ <input type="file" multiple> reste utilisable normalement.
 #}
 {% import '_ui.html.twig' as ui %}
-{% set images = images|default([]) %}
+{% set field = form.photos %}
+{% set images = form.deleteImages is defined ? form.deleteImages.vars.choices : [] %}
 
 <fieldset class="fieldset photo-field">
     <legend>{{ field.vars.label }}</legend>
@@ -12,20 +14,25 @@
 
     {% if images is not empty %}
         <ul class="photo-grid" aria-label="Photos actuelles">
-            {% for image in images %}
+            {% for choice in images %}
+                {% set image = choice.data %}
+                {% set delete = form.deleteImages[loop.index0] %}
+                {% set cover = form.coverImage[loop.index0] %}
                 <li class="photo-tile">
                     <img src="{{ asset(image.path) }}" alt="Photo {{ loop.index }}" loading="lazy">
                     <label class="photo-tile__cover" title="Utiliser comme couverture">
-                        <input type="radio" name="cover_image" value="{{ image.id }}" {% if loop.first %}checked{% endif %}>
+                        <input type="radio" id="{{ cover.vars.id }}" name="{{ cover.vars.full_name }}" value="{{ cover.vars.value }}" {% if cover.vars.checked %}checked{% endif %}>
                         <span>Couverture</span>
                     </label>
                     <label class="photo-tile__delete" title="Supprimer cette photo">
-                        <input type="checkbox" name="delete_images[]" value="{{ image.id }}">
+                        <input type="checkbox" id="{{ delete.vars.id }}" name="{{ delete.vars.full_name }}" value="{{ delete.vars.value }}" {% if delete.vars.checked %}checked{% endif %}>
                         <span>{{ ui.icon('trash', 16) }}<span class="sr-only">Supprimer</span></span>
                     </label>
                 </li>
             {% endfor %}
         </ul>
+        {% do form.deleteImages.setRendered %}
+        {% do form.coverImage.setRendered %}
     {% endif %}
 
     <div class="dropzone{{ images is empty ? ' is-first-upload' : '' }}" data-dropzone data-max="{{ field.vars.attr['data-max'] }}">
