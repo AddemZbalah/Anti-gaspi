@@ -25,7 +25,7 @@
                 <section class="card fav">
                     <div class="fav__head">
                         <div class="media media--{{ theme[1] }} fav__media">
-                            {% if commerce.coverImage %}<img class="media__img" src="{{ commerce.coverImage.url }}" alt="" loading="lazy">{% else %}{{ ui.icon(theme[0], 28) }}{% endif %}
+                            {% if commerce.coverImage %}<img class="media__img" src="{{ asset(commerce.coverImage.path) }}" alt="" loading="lazy">{% else %}{{ ui.icon(theme[0], 28) }}{% endif %}
                         </div>
                         <div class="fav__info">
                             <h2>{{ commerce.name }}</h2>

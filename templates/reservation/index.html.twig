@@ -19,7 +19,7 @@
 
     <article class="res{{ isActive ? '' : ' res--past' }}">
         <div class="media media--{{ theme[1] }}">
-            {% if offre.coverImage %}<img class="media__img" src="{{ offre.coverImage.url }}" alt="" loading="lazy">{% else %}{{ ui.icon(theme[0], 30) }}{% endif %}
+            {% if offre.coverImage %}<img class="media__img" src="{{ asset(offre.coverImage.path) }}" alt="" loading="lazy">{% else %}{{ ui.icon(theme[0], 30) }}{% endif %}
         </div>
 
         <div class="res__main">

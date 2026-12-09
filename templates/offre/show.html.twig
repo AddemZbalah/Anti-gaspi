@@ -63,7 +63,7 @@
                 {% for image in images %}
                     <button class="mosaic__item{{ loop.index > 3 ? ' mosaic__item--extra' : '' }}" type="button" data-gallery-open="{{ loop.index0 }}"
                             aria-label="Agrandir la photo {{ loop.index }} sur {{ count }}">
-                        <img src="{{ image.url }}" alt="{{ offre.title }} — photo {{ loop.index }}" {{ loop.first ? 'fetchpriority="high"' : 'loading="lazy"' }}>
+                        <img src="{{ asset(image.path) }}" alt="{{ offre.title }} — photo {{ loop.index }}" {{ loop.first ? 'fetchpriority="high"' : 'loading="lazy"' }}>
                     </button>
                 {% endfor %}
             </div>
@@ -84,7 +84,7 @@
                     {% if count > 1 %}
                         <button class="lightbox__nav" type="button" data-gallery-prev aria-label="Photo précédente">{{ ui.icon('chevron-left', 28) }}</button>
                     {% endif %}
-                    <img class="lightbox__img" src="{{ (images|first).url }}" alt="">
+                    <img class="lightbox__img" src="{{ asset((images|first).path) }}" alt="">
                     {% if count > 1 %}
                         <button class="lightbox__nav" type="button" data-gallery-next aria-label="Photo suivante">{{ ui.icon('chevron-right', 28) }}</button>
                     {% endif %}
@@ -93,7 +93,7 @@
                     <div class="lightbox__thumbs">
                         {% for image in images %}
                             <button class="lightbox__thumb{{ loop.first ? ' is-active' : '' }}" type="button" data-gallery-goto="{{ loop.index0 }}" aria-label="Photo {{ loop.index }}">
-                                <img src="{{ image.url }}" alt="" loading="lazy" data-full="{{ image.url }}">
+                                <img src="{{ asset(image.path) }}" alt="" loading="lazy" data-full="{{ asset(image.path) }}">
                             </button>
                         {% endfor %}
                     </div>
