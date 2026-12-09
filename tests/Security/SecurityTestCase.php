@@ -79,7 +79,7 @@ abstract class SecurityTestCase extends WebTestCase
             ->setPickupStart($start)
             ->setPickupEnd($start->modify('+1 hour'))
             ->setCreatedAt(new \DateTimeImmutable())
-            ->setStatus([$status]);
+            ->setStatus($status);
         $commerce->addOffre($offre);
 
         $this->em()->persist($offre);

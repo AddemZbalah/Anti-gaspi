@@ -48,9 +48,8 @@ class Offre
     #[ORM\JoinColumn(nullable: false)]
     private ?Commerce $commerce = null;
 
-    /** @var list<OffreStatus> */
-    #[ORM\Column(type: Types::SIMPLE_ARRAY, enumType: OffreStatus::class)]
-    private array $status = [];
+    #[ORM\Column(length: 20, enumType: OffreStatus::class)]
+    private OffreStatus $status = OffreStatus::ACTIVE;
 
     /**
      * @var Collection<int, Reservation>
@@ -206,18 +205,12 @@ class Offre
         return $this;
     }
 
-    /**
-     * @return list<OffreStatus>
-     */
-    public function getStatus(): array
+    public function getStatus(): OffreStatus
     {
         return $this->status;
     }
 
-    /**
-     * @param list<OffreStatus> $status
-     */
-    public function setStatus(array $status): static
+    public function setStatus(OffreStatus $status): static
     {
         $this->status = $status;
 
@@ -227,7 +220,7 @@ class Offre
     /** Offre publiée (statut actif) et dont le créneau n'est pas encore terminé. */
     public function isOnline(): bool
     {
-        return in_array(OffreStatus::ACTIVE, $this->status, true)
+        return $this->status === OffreStatus::ACTIVE
             && $this->pickupEnd !== null
             && $this->pickupEnd > new \DateTimeImmutable();
     }

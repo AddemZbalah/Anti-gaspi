@@ -6,7 +6,7 @@
 {% macro offer_row(offre, online) %}
     {% import '_ui.html.twig' as ui %}
     {% set total = offre.quantityTotal ?: 1 %}
-    {% set cancelled = offre.status|filter(s => s.value == 'cancelled')|length > 0 %}
+    {% set cancelled = offre.status.value == 'cancelled' %}
     <div class="offer-row">
         <div class="offer-row__title">
             <strong>{{ offre.title }}</strong>
